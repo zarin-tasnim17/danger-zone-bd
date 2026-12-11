@@ -9,20 +9,20 @@ const TOAST_STYLES: Record<
   { container: string; icon: React.ReactNode }
 > = {
   success: {
-    container: "bg-emerald-50/95 border-emerald-200 text-emerald-900",
-    icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />,
+    container: "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]",
+    icon: <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />,
   },
   error: {
-    container: "bg-rose-50/95 border-rose-200 text-rose-900",
-    icon: <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />,
+    container: "bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]",
+    icon: <AlertCircle className="w-4 h-4 text-[#C81E1E] shrink-0 mt-0.5" />,
   },
   warning: {
-    container: "bg-amber-50/95 border-amber-200 text-amber-900",
-    icon: <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />,
+    container: "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]",
+    icon: <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />,
   },
   info: {
-    container: "bg-blue-50/95 border-blue-200 text-blue-900",
-    icon: <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />,
+    container: "bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]",
+    icon: <Info className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />,
   },
 };
 
@@ -44,7 +44,7 @@ export default function ToastContainer() {
           <div
             key={toast.id}
             role={toast.type === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-lg backdrop-blur-md transition-all ${style.container}`}
+            className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-xs transition-colors ${style.container}`}
           >
             {style.icon}
             <p className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line flex-1 break-words">

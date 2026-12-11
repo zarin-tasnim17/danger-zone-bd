@@ -248,12 +248,12 @@ export default function RoutePathMap({
 
       {/* Click Mode Notification Banner */}
       {clickMode !== "NONE" && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-slate-900/90 text-white text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-2 border border-slate-700 pointer-events-none animate-bounce">
-          <MapPin className="w-3.5 h-3.5 text-blue-400" />
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-[#0F172A] text-white text-xs font-medium px-3.5 py-1.5 rounded-lg shadow-sm flex items-center gap-2 border border-[#334155] pointer-events-none whitespace-nowrap">
+          <MapPin className="w-3.5 h-3.5 text-[#93C5FD]" />
           <span>
             {clickMode === "START"
-              ? isBn ? "ম্যাপে ক্লিক করে যাত্রাস্থল নির্ধারণ করুন" : "Click anywhere on map to set Start Point (Origin)"
-              : isBn ? "ম্যাপে ক্লিক করে গন্তব্য নির্ধারণ করুন" : "Click anywhere on map to set Destination"}
+              ? isBn ? "ম্যাপে ক্লিক করে যাত্রাস্থল নির্ধারণ করুন" : "Click map to set Origin"
+              : isBn ? "ম্যাপে ক্লিক করে গন্তব্য নির্ধারণ করুন" : "Click map to set Destination"}
           </span>
         </div>
       )}
@@ -352,7 +352,7 @@ export default function RoutePathMap({
           <Marker position={[startLat, startLng]} icon={startIcon}>
             <Popup className="clean-white-popup">
               <div className="p-1 font-sans text-center">
-                <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="text-xs font-semibold text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded-md border border-[#A7F3D0]">
                   {isBn ? "যাত্রার শুরু (Origin)" : "Origin Point"}
                 </span>
                 <p className="text-xs font-bold text-slate-800 mt-1 font-mono">
@@ -368,7 +368,7 @@ export default function RoutePathMap({
           <Marker position={[endLat, endLng]} icon={destinationIcon}>
             <Popup className="clean-white-popup">
               <div className="p-1 font-sans text-center">
-                <span className="text-[10px] uppercase font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">
+                <span className="text-xs font-semibold text-[#B91C1C] bg-[#FEF2F2] px-2 py-0.5 rounded-md border border-[#FECACA]">
                   {isBn ? "গন্তব্য (Destination)" : "Destination Point"}
                 </span>
                 <p className="text-xs font-bold text-slate-800 mt-1 font-mono">
@@ -436,10 +436,10 @@ export default function RoutePathMap({
                           : "Bypassed Hazard (Safely Avoided)"}
                       </span>
                     </div>
-                    <p className="text-[11px] font-bold text-slate-800 uppercase">
+                    <p className="text-xs font-semibold text-[#0F172A]">
                       {formatCategoryLabel(hazard.category, language)}
                     </p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#475569] mt-0.5">
                       {isInterceptedByActive
                         ? isBn
                           ? `যাত্রাপথ থেকে দূরত্ব: ${hazard.distanceFromRouteMeters} মিটার`
@@ -448,15 +448,15 @@ export default function RoutePathMap({
                         ? "নির্বাচিত রুট এই বিপদ সফলভাবে এড়িয়ে চলছে"
                         : "Selected route safely avoids this hazard zone"}
                     </p>
-                    <div className="mt-1.5 flex items-center justify-between text-[9px] font-bold">
+                    <div className="mt-1.5 flex items-center justify-between text-xs font-medium">
                       <span
-                        className={`px-1.5 py-0.5 rounded uppercase ${
+                        className={`px-2 py-0.5 rounded ${
                           isInterceptedByActive
-                            ? "bg-red-100 text-red-800"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-[#FEF2F2] text-[#B91C1C]"
+                            : "bg-[#F1F5F9] text-[#334155]"
                         }`}
                       >
-                        {hazard.severity} Severity ({bufferRadius}m Buffer)
+                        {hazard.severity} ({bufferRadius}m buffer)
                       </span>
                     </div>
                   </div>
@@ -468,28 +468,28 @@ export default function RoutePathMap({
       </MapContainer>
 
       {/* Floating Map Legend */}
-      <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl px-3 py-2 shadow-md z-[1000] text-[10px] font-semibold text-slate-700 flex flex-wrap items-center gap-3">
+      <div className="absolute bottom-3 left-3 bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 shadow-xs z-[1000] text-xs font-medium text-[#334155] flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#047857]" />
           <span>{isBn ? "শুরু" : "Origin"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#C81E1E]" />
           <span>{isBn ? "গন্তব্য" : "Destination"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>{isBn ? "নির্বাচিত রুট (সড়ক পথ)" : "Active Road Route"}</span>
+          <span className="w-3.5 h-1.5 rounded-full bg-[#047857]" />
+          <span>{isBn ? "নির্বাচিত রুট" : "Active Route"}</span>
         </div>
         {routes && routes.length > 1 && (
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-1 border-b-2 border-dashed border-slate-400"></span>
-            <span>{isBn ? "বিকল্প রুট" : "Alternative Route"}</span>
+            <span className="w-3.5 h-1 border-b-2 border-dashed border-[#475569]" />
+            <span>{isBn ? "বিকল্প রুট" : "Alternative"}</span>
           </div>
         )}
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full border border-red-500 bg-red-500/20"></span>
-          <span>{isBn ? "বিপদ অঞ্চল (৮০-২৫০মি)" : "Hazard Buffer (80-250m)"}</span>
+          <span className="w-2.5 h-2.5 rounded-full border border-[#C81E1E] bg-[#C81E1E]/20" />
+          <span>{isBn ? "বিপদ অঞ্চল (৮০–২৫০মি)" : "Hazard Buffer (80–250m)"}</span>
         </div>
       </div>
     </div>

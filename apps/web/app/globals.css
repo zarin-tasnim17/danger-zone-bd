@@ -27,6 +27,67 @@
   }
 }
 
+/* Ant Design + Tailwind v3 Preflight compatibility: keep solid primary button fill intact */
+button.ant-btn-primary:not(:disabled),
+a.ant-btn-primary:not(.ant-btn-disabled) {
+  background-color: #c81e1e;
+  border-color: #c81e1e;
+  color: #ffffff;
+}
+
+button.ant-btn-primary:not(:disabled):hover,
+a.ant-btn-primary:not(.ant-btn-disabled):hover {
+  background-color: #991b1b;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+button.ant-btn-primary:not(:disabled):active,
+a.ant-btn-primary:not(.ant-btn-disabled):active {
+  background-color: #7f1d1d;
+  border-color: #7f1d1d;
+  color: #ffffff;
+}
+
+button.ant-btn.dz-btn-dark:not(:disabled) {
+  background-color: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+button.ant-btn.dz-btn-dark:not(:disabled):hover {
+  background-color: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
+}
+
+button.ant-btn.dz-btn-hud-critical:not(:disabled) {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+button.ant-btn.dz-btn-info:not(:disabled),
+a.ant-btn.dz-btn-info:not(.ant-btn-disabled) {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+button.ant-btn.dz-btn-info:not(:disabled):hover,
+a.ant-btn.dz-btn-info:not(.ant-btn-disabled):hover {
+  background-color: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+button.ant-btn.dz-btn-info:not(:disabled):active,
+a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
+  background-color: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
 /* Light Map Styling Overrides with GPU Subpixel Stabilization */
 .leaflet-container {
   font-family: inherit;

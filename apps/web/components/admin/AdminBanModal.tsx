@@ -1,11 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { UserX, UserCheck, ShieldAlert, X } from "lucide-react";
+import { Modal, Input, Button, Tag } from "antd";
+import { UserX, UserCheck, ShieldAlert } from "lucide-react";
 import { AdminUser } from "./types";
 
 interface AdminBanModalProps {
-  user: AdminUser | { id: string; email?: string | null; anonymousId?: string; role?: string; trustScore?: number; isBanned?: boolean };
+  user:
+    | AdminUser
+    | {
+        id: string;
+        email?: string | null;
+        anonymousId?: string;
+        role?: string;
+        trustScore?: number;
+        isBanned?: boolean;
+      };
   action: "ban" | "unban";
   isBn: boolean;
   onClose: () => void;
@@ -45,7 +55,7 @@ export default function AdminBanModal({
       : [
           {
             en: "Identity Verified via Phone / KYC",
-            bn: "মোবাইল / কেওয়াইসি যাচাইকরণের পর পুনরুদ্ধার",
+            bn: "মোবাইল / কেওয়াইসি যাচাইকরণের পর পুনরুদ্ধার",
           },
           {
             en: "Sanction Period Expired",
@@ -57,8 +67,7 @@ export default function AdminBanModal({
           },
         ];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (reason.trim().length < 3) return;
     setIsSubmitting(true);
     try {
@@ -71,141 +80,163 @@ export default function AdminBanModal({
   const displayName = user.email || user.anonymousId || user.id;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div
-        className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden"
-        role="dialog"
-        aria-modal="true"
-      >
-        {/* Header */}
-        <div className={`p-5 flex items-center justify-between border-b ${
-          action === "ban" ? "bg-red-50/50 border-red-100" : "bg-emerald-50/50 border-emerald-100"
-        }`}>
-          <div className="flex items-center gap-2.5">
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center border shrink-0 ${
-              action === "ban"
-                ? "bg-red-100 text-red-600 border-red-200"
-                : "bg-emerald-100 text-emerald-600 border-emerald-200"
-            }`}>
-              {action === "ban" ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                {action === "ban"
-                  ? isBn ? "নাগরিক সাসপেনশন নিশ্চিতকরণ" : "Confirm Citizen Suspension"
-                  : isBn ? "নাগরিক অ্যাকাউন্ট পুনরুদ্ধার" : "Confirm Account Restoration"}
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">
-                {action === "ban"
-                  ? isBn ? "প্ল্যাটফর্মে সাময়িক বা স্থায়ী প্রবেশাধিকার স্থগিত করুন" : "Revoke active session and prevent reporting/voting"
-                  : isBn ? "নাগরিকের স্থগিতাদেশ তুলে নিয়ে স্বাভাবিক করুন" : "Restore active status and allow reporting/voting"}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
+    <Modal
+      open
+      onCancel={isSubmitting ? undefined : onClose}
+      zIndex={1200}
+      width={520}
+      destroyOnClose
+      maskClosable={!isSubmitting}
+      title={
+        <div className="flex items-center gap-2 text-slate-900 text-base font-bold">
+          {action === "ban" ? (
+            <UserX className="w-4 h-4 text-[#C81E1E]" />
+          ) : (
+            <UserCheck className="w-4 h-4 text-[#047857]" />
+          )}
+          <span>
+            {action === "ban"
+              ? isBn
+                ? "নাগরিক সাসপেনশন নিশ্চিতকরণ"
+                : "Confirm Citizen Suspension"
+              : isBn
+              ? "নাগরিক অ্যাকাউন্ট পুনরুদ্ধার"
+              : "Confirm Account Restoration"}
+          </span>
+        </div>
+      }
+      footer={
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors"
+            disabled={isSubmitting}
+            className="min-h-[40px] sm:min-h-[36px]"
           >
-            <X className="w-4 h-4" />
-          </button>
+            {isBn ? "বাতিল" : "Cancel"}
+          </Button>
+          <Button
+            type="primary"
+            danger={action === "ban"}
+            className={`min-h-[40px] sm:min-h-[36px] font-semibold ${
+              action === "unban" ? "dz-btn-info" : ""
+            }`}
+            disabled={isSubmitting || reason.trim().length < 3}
+            loading={isSubmitting}
+            onClick={handleSubmit}
+            icon={
+              action === "ban" ? (
+                <UserX className="w-4 h-4" />
+              ) : (
+                <UserCheck className="w-4 h-4" />
+              )
+            }
+          >
+            {isSubmitting
+              ? isBn
+                ? "প্রক্রিয়াধীন..."
+                : "Processing..."
+              : action === "ban"
+              ? isBn
+                ? "সাসপেন্ড নিশ্চিত করুন"
+                : "Confirm Suspension"
+              : isBn
+              ? "পুনরুদ্ধার নিশ্চিত করুন"
+              : "Confirm Restoration"}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4 pt-2">
+        <p className="text-xs text-slate-600 leading-relaxed">
+          {action === "ban"
+            ? isBn
+              ? "প্ল্যাটফর্মে সাময়িক বা স্থায়ী প্রবেশাধিকার স্থগিত করুন এবং রিপোর্টিং ও ভোটিং বন্ধ করুন।"
+              : "Revoke active session and prevent reporting or voting."
+            : isBn
+            ? "নাগরিকের স্থগিতাদেশ তুলে নিয়ে স্বাভাবিক অবস্থা পুনরুদ্ধার করুন।"
+            : "Restore active status and allow reporting and voting."}
+        </p>
+
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-slate-600 font-medium">
+              {isBn ? "টার্গেট নাগরিক" : "Target Citizen"}
+            </span>
+            <span
+              className="font-mono font-semibold text-slate-900 break-all text-right"
+              title={displayName}
+            >
+              {displayName}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-slate-600 font-medium">
+              {isBn ? "ট্রাস্ট স্কোর" : "Trust Score"}
+            </span>
+            <Tag className="m-0 font-mono tabular-nums font-semibold">
+              {user.trustScore ?? 50} / 100
+            </Tag>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-slate-600 font-medium">UUID</span>
+            <span className="font-mono text-slate-600 break-all text-right">
+              {user.id}
+            </span>
+          </div>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {/* Target Identity Preview */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">{isBn ? "টার্গেট নাগরিক:" : "Target Citizen:"}</span>
-              <span className="font-bold text-slate-900 font-mono text-[11px] truncate max-w-[220px]" title={displayName}>
-                {displayName}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">{isBn ? "বর্তমান ট্রাস্ট স্কোর:" : "Trust Score:"}</span>
-              <span className="font-bold text-purple-700 font-mono">
-                {user.trustScore ?? 50} / 100
-              </span>
-            </div>
-            <div className="text-[10px] text-slate-400 font-mono truncate">
-              ID: {user.id}
-            </div>
+        <div className="space-y-1.5">
+          <div className="text-xs font-semibold text-slate-700">
+            {isBn ? "প্রিসেট কারণ নির্বাচন করুন" : "Quick Reason Presets"}
           </div>
+          <div className="flex flex-wrap gap-1.5">
+            {presets.map((preset, idx) => (
+              <Button
+                key={idx}
+                size="small"
+                onClick={() => setReason(isBn ? preset.bn : preset.en)}
+                className="text-xs h-auto py-1"
+              >
+                {isBn ? preset.bn : preset.en}
+              </Button>
+            ))}
+          </div>
+        </div>
 
-          {/* Quick Preset Reason Chips */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
-              {isBn ? "প্রিসেট কারণ নির্বাচন করুন:" : "Quick Reason Presets:"}
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {presets.map((preset, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setReason(isBn ? preset.bn : preset.en)}
-                  className="px-2.5 py-1 text-[11px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 font-medium transition-colors text-left"
-                >
-                  {isBn ? preset.bn : preset.en}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="ban-reason-input"
+            className="block text-xs font-semibold text-slate-700"
+          >
+            {isBn ? "অ্যাকশনের বিস্তারিত কারণ *" : "Official Moderation Reason *"}
+          </label>
+          <Input.TextArea
+            id="ban-reason-input"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={
+              action === "ban"
+                ? isBn
+                  ? "যেমন: বারবার মিথ্যা ছিনতাইয়ের রিপোর্ট দাখিল ও রেটিং ম্যানিপুলেশন"
+                  : "e.g., Repeated false incident reports and suspicious spamming"
+                : isBn
+                ? "যেমন: আবেদন পর্যালোচনা করে অ্যাকাউন্ট স্বাভাবিক করা হলো"
+                : "e.g., Appeal reviewed and account restored to good standing"
+            }
+            rows={3}
+            disabled={isSubmitting}
+          />
+        </div>
 
-          {/* Reason Input */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
-              {isBn ? "অ্যাকশনের বিস্তারিত কারণ *" : "Official Moderation Reason *"}
-            </label>
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder={
-                action === "ban"
-                  ? isBn ? "যেমন: বারবার মিথ্যা ছিনতাইয়ের রিপোর্ট দাখিল ও রেটিং ম্যানিপুলেশন" : "e.g., Repeated false incident reports and suspicious spamming"
-                  : isBn ? "যেমন: আবেদন পর্যালোচনা করে অ্যাকাউন্ট স্বাভাবিক করা হলো" : "e.g., Appeal reviewed and account restored to good standing"
-              }
-              rows={3}
-              required
-              className="w-full p-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/10 transition-all resize-none shadow-2xs"
-            />
-          </div>
-
-          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{isBn ? "এই পদক্ষেপ প্রশাসনিক অডিট ট্রেইলে স্থায়ীভাবে লিপিবদ্ধ হবে।" : "This action will be permanently recorded in the immutable audit log."}</span>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            >
-              {isBn ? "বাতিল" : "Cancel"}
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || reason.trim().length < 3}
-              className={`px-4 py-2 text-xs font-bold text-white rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5 ${
-                action === "ban"
-                  ? "bg-red-600 hover:bg-red-700"
-                  : "bg-emerald-600 hover:bg-emerald-700"
-              }`}
-            >
-              {action === "ban" ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-              <span>
-                {isSubmitting
-                  ? isBn ? "প্রক্রিয়াধীন..." : "Processing..."
-                  : action === "ban"
-                  ? isBn ? "সাসপেন্ড নিশ্চিত করুন" : "Confirm Suspension"
-                  : isBn ? "পুনরুদ্ধার নিশ্চিত করুন" : "Confirm Restoration"}
-              </span>
-            </button>
-          </div>
-        </form>
+        <div className="text-xs text-slate-600 flex items-center gap-1.5">
+          <ShieldAlert className="w-4 h-4 text-slate-500 shrink-0" />
+          <span>
+            {isBn
+              ? "এই পদক্ষেপ প্রশাসনিক অডিট লগে স্থায়ীভাবে লিপিবদ্ধ হবে।"
+              : "This action will be permanently recorded in the audit log."}
+          </span>
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

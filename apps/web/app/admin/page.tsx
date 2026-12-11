@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { Alert, ConfigProvider } from "antd";
 import Navbar from "@/components/layout/Navbar";
 import AdminLoginGateway from "@/components/auth/AdminLoginGateway";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { apiFetch } from "@/lib/api";
 import { showToast } from "@/store/useToastStore";
+import { dangerZoneAntdTheme } from "@/lib/antdTheme";
 
 // Modular Admin Components
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -25,7 +27,6 @@ import {
   AdminReport,
   AdminLog,
   AdminTrends,
-  AdminUser,
 } from "@/components/admin/types";
 
 export default function AdminPage() {
@@ -90,7 +91,6 @@ export default function AdminPage() {
     setIsLoadingData(true);
     setDataError(null);
     try {
-      // Run independent admin queries concurrently for instant responsiveness
       const reportsPromise = (async () => {
         try {
           const adminReportsData = await apiFetch<{ reports: AdminReport[] }>(
@@ -133,7 +133,7 @@ export default function AdminPage() {
       const msg =
         err?.message ||
         (isBn
-          ? "অ্যাডমিন ড্যাশবোর্ড ডেটা লোড করতে ব্যর্থ হয়েছে।"
+          ? "অ্যাডমিন ড্যাশবোর্ড ডেটা লোড করতে ব্যর্থ হয়েছে।"
           : "Failed to load admin dashboard data.");
       setDataError(msg);
       showToast(msg, "error");
@@ -155,7 +155,7 @@ export default function AdminPage() {
     setCrawlError(false);
     setCrawlStatus(
       isBn
-        ? "৬৪ জেলার জাতীয় ও আঞ্চলিক সংবাদপত্র থেকে তথ্য সংগ্রহ শুরু হয়েছে..."
+        ? "৬৪ জেলার জাতীয় ও আঞ্চলিক সংবাদপত্র থেকে তথ্য সংগ্রহ শুরু হয়েছে..."
         : "Crawling national and regional feeds across 64 districts..."
     );
     try {
@@ -168,7 +168,7 @@ export default function AdminPage() {
         res.totalVerifiedMatches ?? res.verifiedIncidentCount ?? res.incidentsCreated ?? 0;
       const feedsChecked = res.feedsChecked ?? res.feedsCount ?? 0;
       const statusMsg = isBn
-        ? `নিউজ ক্রলিং সম্পন্ন! ${feedsChecked > 0 ? `${feedsChecked}টি ফিড থেকে ` : ""}${newArticles}টি সংবাদ এবং ${verifiedIncidents}টি নতুন বিপদ রিপোর্ট প্রসেস হয়েছে।`
+        ? `নিউজ ক্রলিং সম্পন্ন! ${feedsChecked > 0 ? `${feedsChecked}টি ফিড থেকে ` : ""}${newArticles}টি সংবাদ এবং ${verifiedIncidents}টি নতুন বিপদ রিপোর্ট প্রসেস হয়েছে।`
         : `News crawl completed! Processed ${newArticles} articles, identified ${verifiedIncidents} active incidents${feedsChecked > 0 ? ` across ${feedsChecked} feeds` : ""}.`;
       setCrawlStatus(statusMsg);
       setCrawlError(false);
@@ -176,7 +176,7 @@ export default function AdminPage() {
       fetchAdminData();
     } catch (err: any) {
       const errorMsg =
-        err.message || (isBn ? "নিউজ ক্রল করতে ব্যর্থ হয়েছে।" : "Failed to run news crawler.");
+        err.message || (isBn ? "নিউজ ক্রল করতে ব্যর্থ হয়েছে।" : "Failed to run news crawler.");
       setCrawlStatus(errorMsg);
       setCrawlError(true);
       showToast(errorMsg, "error");
@@ -194,7 +194,7 @@ export default function AdminPage() {
         body: JSON.stringify({ reason }),
       });
       showToast(
-        isBn ? "রিপোর্টটি সফলভাবে ডাটাবেজ থেকে মোছা হয়েছে।" : "Report purged successfully.",
+        isBn ? "রিপোর্টটি সফলভাবে ডাটাবেজ থেকে মোছা হয়েছে।" : "Report purged successfully.",
         "success"
       );
       setPurgeTarget(null);
@@ -213,8 +213,8 @@ export default function AdminPage() {
       });
       showToast(
         action === "ban"
-          ? isBn ? "ইউজারকে সফলভাবে নিষিদ্ধ (Ban) করা হয়েছে।" : "User has been banned."
-          : isBn ? "ইউজারের নিষেধাজ্ঞা প্রত্যাহার করা হয়েছে।" : "User unbanned successfully.",
+          ? isBn ? "ইউজারকে সফলভাবে নিষিদ্ধ (Ban) করা হয়েছে।" : "User has been banned."
+          : isBn ? "ইউজারের নিষেধাজ্ঞা প্রত্যাহার করা হয়েছে।" : "User unbanned successfully.",
         "success"
       );
       setBanModalTarget(null);
@@ -229,12 +229,15 @@ export default function AdminPage() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (user?.role !== "ADMIN") return;
 
-      // Don't trigger if user is typing in an input or textarea
-      const target = e.target as HTMLElement;
+      const target = e.target as HTMLElement | null;
       if (
+        !target ||
         target.tagName === "INPUT" ||
         target.tagName === "TEXTAREA" ||
-        target.isContentEditable
+        target.tagName === "SELECT" ||
+        target.isContentEditable ||
+        target.getAttribute("role") === "combobox" ||
+        Boolean(target.closest(".ant-select"))
       ) {
         return;
       }
@@ -264,172 +267,211 @@ export default function AdminPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [user, reports]);
 
-  // -------------------------------------------------------------
-  // 1. Initial Authentication Gate (Prevents Gateway flash during session hydration)
-  // -------------------------------------------------------------
+  const highSeverityReportsCount = reports.filter((r) => r.severity === "HIGH").length;
+
+  // 1. Initial Authentication Gate
   if (isLoadingAuth) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-red-500 selection:text-white">
-        <Navbar />
-        <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center justify-center">
-          <AdminLoadingScreen
-            isBn={isBn}
-            message={isBn ? "প্রশাসক সেশন নিশ্চিত করা হচ্ছে..." : "Verifying Administrator Session..."}
-            subMessage={
-              isBn
-                ? "এনক্রিপ্টেড প্রশাসনিক পরিচয় ও অনুমতি যাচাইকরণ চলছে..."
-                : "Validating cryptographic credentials, device identity, and administrative permissions..."
-            }
-          />
-        </main>
-      </div>
+      <ConfigProvider theme={dangerZoneAntdTheme}>
+        <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900 selection:bg-[#C81E1E] selection:text-white">
+          <Navbar />
+          <main className="flex-1 w-full max-w-[1120px] mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center justify-center">
+            <AdminLoadingScreen
+              isBn={isBn}
+              message={isBn ? "প্রশাসক সেশন নিশ্চিত করা হচ্ছে..." : "Verifying Administrator Session..."}
+              subMessage={
+                isBn
+                  ? "প্রশাসনিক পরিচয় ও অনুমতি যাচাইকরণ চলছে..."
+                  : "Validating active session and administrative permissions..."
+              }
+            />
+          </main>
+        </div>
+      </ConfigProvider>
     );
   }
 
-  // -------------------------------------------------------------
-  // 2. Unauthenticated Admin Gate (Clean Minimal Portal)
-  // -------------------------------------------------------------
+  // 2. Unauthenticated Admin Gate
   if (user?.role !== "ADMIN") {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-red-500 selection:text-white">
-        <Navbar />
-        <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col items-center justify-center">
-          <AdminLoginGateway onSuccess={() => fetchAdminData()} />
-        </main>
-      </div>
+      <ConfigProvider theme={dangerZoneAntdTheme}>
+        <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900 selection:bg-[#C81E1E] selection:text-white">
+          <Navbar />
+          <main className="flex-1 w-full max-w-[1120px] mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center justify-center">
+            <AdminLoginGateway onSuccess={() => fetchAdminData()} />
+          </main>
+        </div>
+      </ConfigProvider>
     );
   }
 
-  // -------------------------------------------------------------
   // 3. Authenticated Admin Operations Console
-  // -------------------------------------------------------------
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-red-500 selection:text-white">
-      {/* Global Navbar */}
-      <Navbar />
+    <ConfigProvider theme={dangerZoneAntdTheme}>
+      <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900 selection:bg-[#C81E1E] selection:text-white">
+        <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* SaaS Admin Header */}
-        <AdminHeader
-          user={user}
-          isBn={isBn}
-          isLoadingData={isLoadingData}
-          onRefresh={fetchAdminData}
-          onLogout={logout}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
-          onTriggerNewsCrawl={handleTriggerNewsCrawl}
-          isCrawling={isCrawling}
-          crawlStatus={crawlStatus}
-          isCrawlError={crawlError}
-          dataError={dataError}
-          onDismissCrawlStatus={() => {
-            setCrawlStatus(null);
-            setCrawlError(false);
-          }}
-        />
+        <main className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+          <AdminHeader
+            user={user}
+            isBn={isBn}
+            isLoadingData={isLoadingData}
+            onRefresh={fetchAdminData}
+            onLogout={logout}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
+            onTriggerNewsCrawl={handleTriggerNewsCrawl}
+            isCrawling={isCrawling}
+            crawlStatus={crawlStatus}
+            isCrawlError={crawlError}
+            dataError={dataError}
+            onDismissCrawlStatus={() => {
+              setCrawlStatus(null);
+              setCrawlError(false);
+            }}
+          />
 
-        {/* Active Refresh Live Status Banner */}
-        {isLoadingData && hasLoadedOnce && (
-          <div className="bg-red-50/90 border border-red-200/90 text-red-800 px-4 py-2.5 rounded-2xl flex items-center justify-between text-xs font-semibold shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-              </span>
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" />
-              <span>
-                {isBn
-                  ? "অ্যাডমিন কনসোল রিফ্রেশ করা হচ্ছে... সর্বশেষ লাইভ তথ্য ফেচ হচ্ছে।"
-                  : "Refreshing Security Console... Fetching latest live incident feeds and audit logs."}
-              </span>
+          {/* Unified 4-Metric Telemetry Strip */}
+          <section
+            aria-label={isBn ? "অ্যাডমিন সারসংক্ষেপ" : "Admin Telemetry"}
+            className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-slate-200 rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden"
+          >
+            <div className="p-4 border-r border-slate-200 lg:border-r-0">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                {isBn ? "সক্রিয় রিপোর্ট" : "Active Queue"}
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                {reports.length}
+              </div>
             </div>
-            <span className="text-[10px] font-mono text-red-600 font-bold uppercase tracking-wider hidden sm:inline">
-              {isBn ? "প্রক্রিয়াধীন" : "In Progress"}
-            </span>
+
+            <div className="p-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                {isBn ? "উচ্চ ঝুঁকি" : "High Severity"}
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-[#C81E1E]">
+                {highSeverityReportsCount}
+              </div>
+            </div>
+
+            <div className="p-4 border-r border-slate-200 lg:border-r-0">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                {isBn ? "অডিট লগ" : "Audit Logs"}
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+                {logs.length}
+              </div>
+            </div>
+
+            <div className="p-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                {isBn ? "৩০ দিনের মোট" : "30-Day Volume"}
+              </div>
+              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-[#1D4ED8]">
+                {trends?.totalReports ?? 0}
+              </div>
+            </div>
+          </section>
+
+          {/* Active Refresh Live Status Banner */}
+          {isLoadingData && hasLoadedOnce && (
+            <Alert
+              type="info"
+              showIcon
+              icon={<RefreshCw className="w-4 h-4 animate-spin" />}
+              message={
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold">
+                    {isBn
+                      ? "অ্যাডমিন কনসোল রিফ্রেশ করা হচ্ছে... সর্বশেষ লাইভ তথ্য ফেচ হচ্ছে।"
+                      : "Refreshing Admin Console — fetching latest reports and audit logs."}
+                  </span>
+                  <span className="font-mono text-xs uppercase tracking-wider hidden sm:inline">
+                    {isBn ? "প্রক্রিয়াধীন" : "Syncing"}
+                  </span>
+                </div>
+              }
+            />
+          )}
+
+          <AdminTabsNav
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            reportsCount={reports.length}
+            logsCount={logs.length}
+            isBn={isBn}
+          />
+
+          <div>
+            {activeTab === "overview" && (
+              <AdminAnalyticsSection
+                trends={trends}
+                isBn={isBn}
+                isLoadingTrends={isLoadingTrends}
+                onRefreshTrends={fetchTrends}
+              />
+            )}
+
+            {activeTab === "reports" && (
+              <AdminReportsSection
+                reports={reports}
+                isBn={isBn}
+                onSelectPurge={setPurgeTarget}
+                onSelectBanUser={(u, action) => {
+                  setBanModalTarget(u);
+                  setBanModalAction(action);
+                }}
+              />
+            )}
+
+            {activeTab === "users" && (
+              <AdminUsersSection
+                logs={logs}
+                isBn={isBn}
+                onSelectBanUser={(u, action) => {
+                  setBanModalTarget(u);
+                  setBanModalAction(action);
+                }}
+                onDirectBanIdentifier={handleBanUser}
+              />
+            )}
+
+            {activeTab === "logs" && (
+              <AdminLogsSection
+                logs={logs}
+                isBn={isBn}
+              />
+            )}
           </div>
+        </main>
+
+        {purgeTarget && (
+          <AdminPurgeModal
+            report={purgeTarget}
+            isBn={isBn}
+            onClose={() => setPurgeTarget(null)}
+            onConfirm={executePurge}
+          />
         )}
 
-        {/* Tab Navigation Bar */}
-        <AdminTabsNav
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          reportsCount={reports.length}
-          logsCount={logs.length}
-          isBn={isBn}
-        />
+        {banModalTarget && (
+          <AdminBanModal
+            user={banModalTarget}
+            action={banModalAction}
+            isBn={isBn}
+            onClose={() => setBanModalTarget(null)}
+            onConfirm={async (reason) => {
+              await handleBanUser(banModalTarget.id, reason, banModalAction);
+            }}
+          />
+        )}
 
-        {/* Tab Content Panes */}
-        <div className="transition-all duration-200">
-          {activeTab === "overview" && (
-            <AdminAnalyticsSection
-              trends={trends}
-              isBn={isBn}
-              isLoadingTrends={isLoadingTrends}
-              onRefreshTrends={fetchTrends}
-            />
-          )}
-
-          {activeTab === "reports" && (
-            <AdminReportsSection
-              reports={reports}
-              isBn={isBn}
-              onSelectPurge={setPurgeTarget}
-              onSelectBanUser={(u, action) => {
-                setBanModalTarget(u);
-                setBanModalAction(action);
-              }}
-            />
-          )}
-
-          {activeTab === "users" && (
-            <AdminUsersSection
-              logs={logs}
-              isBn={isBn}
-              onSelectBanUser={(u, action) => {
-                setBanModalTarget(u);
-                setBanModalAction(action);
-              }}
-              onDirectBanIdentifier={handleBanUser}
-            />
-          )}
-
-          {activeTab === "logs" && (
-            <AdminLogsSection
-              logs={logs}
-              isBn={isBn}
-            />
-          )}
-        </div>
-      </main>
-
-      {/* Confirmation & Action Modals */}
-      {purgeTarget && (
-        <AdminPurgeModal
-          report={purgeTarget}
-          isBn={isBn}
-          onClose={() => setPurgeTarget(null)}
-          onConfirm={executePurge}
-        />
-      )}
-
-      {banModalTarget && (
-        <AdminBanModal
-          user={banModalTarget}
-          action={banModalAction}
-          isBn={isBn}
-          onClose={() => setBanModalTarget(null)}
-          onConfirm={async (reason) => {
-            await handleBanUser(banModalTarget.id, reason, banModalAction);
-          }}
-        />
-      )}
-
-      {shortcutsOpen && (
-        <AdminShortcutsModal
-          isBn={isBn}
-          onClose={() => setShortcutsOpen(false)}
-        />
-      )}
-    </div>
+        {shortcutsOpen && (
+          <AdminShortcutsModal
+            isBn={isBn}
+            onClose={() => setShortcutsOpen(false)}
+          />
+        )}
+      </div>
+    </ConfigProvider>
   );
 }

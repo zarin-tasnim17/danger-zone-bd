@@ -2,24 +2,8 @@
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
-import {
-  Filter,
-  ChevronDown,
-  X,
-  Grab,
-  Swords,
-  Skull,
-  KeyRound,
-  PackageX,
-  Crosshair,
-  Banknote,
-  Users,
-  Pill,
-  LightbulbOff,
-  Car,
-  Check,
-  Sparkles,
-} from "lucide-react";
+import { Button, Tag } from "antd";
+import { Filter, ChevronDown, X, Check } from "lucide-react";
 import { IncidentCategory } from "@repo/shared";
 import { CATEGORY_VISUALS } from "@/lib/incidentCategoryVisuals";
 
@@ -35,7 +19,6 @@ interface FilterOption {
 interface FilterGroup {
   groupEn: string;
   groupBn: string;
-  icon: string;
   options: FilterOption[];
 }
 
@@ -43,14 +26,13 @@ export const FILTER_GROUPS: FilterGroup[] = [
   {
     groupEn: "Violent & Armed Threats",
     groupBn: "সহিংস ও সশস্ত্র অপরাধ",
-    icon: "🚨",
     options: [
       {
         id: "SNATCHING",
         labelEn: CATEGORY_VISUALS.SNATCHING.labelEn,
         labelBn: CATEGORY_VISUALS.SNATCHING.labelBn,
         icon: CATEGORY_VISUALS.SNATCHING.icon,
-        color: "text-orange-600",
+        color: "text-orange-700",
         badgeClass: CATEGORY_VISUALS.SNATCHING.badgeClass,
       },
       {
@@ -58,7 +40,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.ARMED_ASSAULT.labelEn,
         labelBn: CATEGORY_VISUALS.ARMED_ASSAULT.labelBn,
         icon: CATEGORY_VISUALS.ARMED_ASSAULT.icon,
-        color: "text-rose-600",
+        color: "text-rose-700",
         badgeClass: CATEGORY_VISUALS.ARMED_ASSAULT.badgeClass,
       },
       {
@@ -74,7 +56,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.ROBBERY.labelEn,
         labelBn: CATEGORY_VISUALS.ROBBERY.labelBn,
         icon: CATEGORY_VISUALS.ROBBERY.icon,
-        color: "text-red-600",
+        color: "text-red-700",
         badgeClass: CATEGORY_VISUALS.ROBBERY.badgeClass,
       },
     ],
@@ -82,14 +64,13 @@ export const FILTER_GROUPS: FilterGroup[] = [
   {
     groupEn: "Property & Gang Crime",
     groupBn: "সম্পত্তি ও সামাজিক অপরাধ",
-    icon: "🛡️",
     options: [
       {
         id: "THEFT",
         labelEn: CATEGORY_VISUALS.THEFT.labelEn,
         labelBn: CATEGORY_VISUALS.THEFT.labelBn,
         icon: CATEGORY_VISUALS.THEFT.icon,
-        color: "text-amber-600",
+        color: "text-amber-700",
         badgeClass: CATEGORY_VISUALS.THEFT.badgeClass,
       },
       {
@@ -105,7 +86,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.EXTORTION.labelEn,
         labelBn: CATEGORY_VISUALS.EXTORTION.labelBn,
         icon: CATEGORY_VISUALS.EXTORTION.icon,
-        color: "text-purple-600",
+        color: "text-purple-700",
         badgeClass: CATEGORY_VISUALS.EXTORTION.badgeClass,
       },
       {
@@ -113,7 +94,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelEn,
         labelBn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelBn,
         icon: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.icon,
-        color: "text-violet-600",
+        color: "text-violet-700",
         badgeClass: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.badgeClass,
       },
       {
@@ -121,7 +102,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelEn,
         labelBn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelBn,
         icon: CATEGORY_VISUALS.DRUG_RELATED_CRIME.icon,
-        color: "text-blue-600",
+        color: "text-blue-700",
         badgeClass: CATEGORY_VISUALS.DRUG_RELATED_CRIME.badgeClass,
       },
     ],
@@ -129,14 +110,13 @@ export const FILTER_GROUPS: FilterGroup[] = [
   {
     groupEn: "Civic & Road Safety",
     groupBn: "ট্রাফিক ও নাগরিক পরিকাঠামো",
-    icon: "🚦",
     options: [
       {
         id: "ROAD_ACCIDENT",
         labelEn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelEn,
         labelBn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelBn,
         icon: CATEGORY_VISUALS.ROAD_ACCIDENT.icon,
-        color: "text-emerald-600",
+        color: "text-emerald-700",
         badgeClass: CATEGORY_VISUALS.ROAD_ACCIDENT.badgeClass,
       },
       {
@@ -144,7 +124,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         labelEn: CATEGORY_VISUALS.UNLIT_ROAD.labelEn,
         labelBn: CATEGORY_VISUALS.UNLIT_ROAD.labelBn,
         icon: CATEGORY_VISUALS.UNLIT_ROAD.icon,
-        color: "text-slate-600",
+        color: "text-slate-700",
         badgeClass: CATEGORY_VISUALS.UNLIT_ROAD.badgeClass,
       },
     ],
@@ -155,7 +135,6 @@ interface CategoryFilterPopoverProps {
   selectedCategories?: IncidentCategory[];
   onToggleCategory?: (category: IncidentCategory) => void;
   onClearCategories?: () => void;
-  // Backward compatibility with single-category mode if needed
   selectedCategory?: IncidentCategory | "all";
   onSelectCategory?: (category: IncidentCategory | "all") => void;
   categoryCounts?: Record<string, number>;
@@ -175,9 +154,12 @@ export default function CategoryFilterPopover({
   const [mounted, setMounted] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [coords, setCoords] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
 
-  // Normalize multi-select active list from props
   const activeCategories: IncidentCategory[] = useMemo(() => {
     if (selectedCategories && Array.isArray(selectedCategories)) {
       return selectedCategories;
@@ -205,7 +187,6 @@ export default function CategoryFilterPopover({
     }
   };
 
-  // Compute trigger button viewport bounding rect
   const updateCoords = useCallback(() => {
     if (!buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
@@ -230,7 +211,6 @@ export default function CategoryFilterPopover({
     updateCoords();
   }, [updateCoords]);
 
-  // Re-calculate coordinates on open, window resize, or scroll
   useEffect(() => {
     if (isOpen) {
       updateCoords();
@@ -244,7 +224,6 @@ export default function CategoryFilterPopover({
     }
   }, [isOpen, updateCoords]);
 
-  // Close on Escape or click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
@@ -264,7 +243,9 @@ export default function CategoryFilterPopover({
 
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("touchstart", handleClickOutside, { passive: true });
+      document.addEventListener("touchstart", handleClickOutside, {
+        passive: true,
+      });
       document.addEventListener("keydown", handleKeyDown);
     }
     return () => {
@@ -280,10 +261,10 @@ export default function CategoryFilterPopover({
 
   const activeOptions = useMemo(() => {
     if (activeCategories.length === 0) return [];
-    const list: (typeof FILTER_GROUPS)[0]["options"][0][] = [];
+    const list: FilterOption[] = [];
     for (const group of FILTER_GROUPS) {
       for (const opt of group.options) {
-        if (activeCategories.includes(opt.id as IncidentCategory)) {
+        if (activeCategories.includes(opt.id)) {
           list.push(opt);
         }
       }
@@ -293,7 +274,6 @@ export default function CategoryFilterPopover({
 
   return (
     <div className="relative inline-block text-left shrink-0">
-      {/* Trigger Button: Responsive compact sizing for mobile screens (e.g. 375px iPhone) */}
       <button
         ref={buttonRef}
         type="button"
@@ -301,25 +281,25 @@ export default function CategoryFilterPopover({
           updateCoords();
           setIsOpen(!isOpen);
         }}
-        className={`text-xs px-2 sm:px-2.5 py-1.5 rounded-xl font-bold border flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer shadow-2xs select-none shrink-0 ${
+        className={`text-xs px-3 py-1.5 min-h-[40px] sm:min-h-[34px] rounded-lg font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer select-none shrink-0 ${
           activeCategories.length > 0
-            ? "bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/20"
+            ? "bg-[#1D4ED8] text-white border-[#1D4ED8]"
             : isOpen
-            ? "bg-slate-100 text-slate-900 border-slate-300 ring-2 ring-blue-500/20"
-            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300"
+            ? "bg-slate-100 text-slate-900 border-slate-300"
+            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
         }`}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
         <Filter
           className={`w-3.5 h-3.5 shrink-0 ${
-            activeCategories.length > 0 ? "text-white" : "text-slate-500"
+            activeCategories.length > 0 ? "text-white" : "text-slate-600"
           }`}
         />
 
         {activeOptions.length > 0 ? (
-          <div className="flex items-center gap-1 min-w-0">
-            <span className="truncate max-w-[85px] sm:max-w-[130px] text-xs">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="truncate max-w-[90px] sm:max-w-[140px] text-xs">
               {activeOptions.length === 1
                 ? isBn
                   ? activeOptions[0].labelBn
@@ -329,7 +309,7 @@ export default function CategoryFilterPopover({
                   }`}
             </span>
             {activeOptions.length > 1 && (
-              <span className="text-[10px] font-mono px-1 py-0.2 rounded-full bg-white/20 text-white shrink-0 hidden sm:inline">
+              <span className="text-xs font-mono tabular-nums px-1.5 py-0.5 rounded bg-white/20 text-white shrink-0 hidden sm:inline">
                 {activeOptions.length}
               </span>
             )}
@@ -346,10 +326,10 @@ export default function CategoryFilterPopover({
                   handleClear();
                 }
               }}
-              className="p-0.5 rounded-full hover:bg-white/20 active:bg-white/30 text-white transition-colors cursor-pointer shrink-0 ml-0.5"
+              className="p-0.5 rounded hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0"
               title={isBn ? "সব ফিল্টার মুছুন" : "Clear filters"}
             >
-              <X className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
             </span>
           </div>
         ) : (
@@ -362,31 +342,28 @@ export default function CategoryFilterPopover({
                 {isBn ? "ক্যাটাগরি" : "Category"}
               </span>
             </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full shrink-0 bg-slate-100 text-slate-600 border border-slate-200">
+            <Tag className="m-0 font-mono tabular-nums text-xs">
               {totalCategoriesCount}
-            </span>
+            </Tag>
           </>
         )}
 
         <ChevronDown
-          className={`w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
             isOpen ? "rotate-180" : ""
-          } ${activeCategories.length > 0 ? "text-white" : "text-slate-400"}`}
+          } ${activeCategories.length > 0 ? "text-white" : "text-slate-600"}`}
         />
       </button>
 
-      {/* Floating Popover Menu via React Portal: Escapes ANY parent overflow clipping */}
       {isOpen &&
         mounted &&
         createPortal(
           <>
-            {/* Backdrop for click dismissal */}
             <div
-              className="fixed inset-0 z-[9998] bg-black/30 sm:bg-black/10 backdrop-blur-xs"
+              className="fixed inset-0 z-[1240] bg-slate-900/20"
               onClick={() => setIsOpen(false)}
             />
 
-            {/* Floating Dropdown / Mobile Sheet */}
             <div
               ref={popoverRef}
               style={
@@ -399,109 +376,87 @@ export default function CategoryFilterPopover({
                     }
                   : undefined
               }
-              className={`z-[9999] bg-white border border-slate-200/90 rounded-2xl shadow-2xl p-3.5 animate-in fade-in zoom-in-95 duration-150 overflow-hidden flex flex-col ${
-                // Mobile: centered bottom sheet; Desktop: fixed dropdown below button
-                "fixed inset-x-3 bottom-4 sm:bottom-auto sm:inset-x-auto max-h-[84vh] sm:max-h-[78vh]"
-              }`}
+              className="z-[1250] bg-white border border-slate-200 rounded-xl p-4 overflow-hidden flex flex-col fixed inset-x-3 bottom-4 sm:bottom-auto sm:inset-x-auto max-h-[84vh] sm:max-h-[78vh]"
             >
-              {/* Header */}
-              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 px-1 shrink-0">
-                <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 shadow-2xs">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </span>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">
-                      {isBn ? "ঘটনার বিভাগ ফিল্টার (মাল্টি-সিলেক্ট)" : "Filter by Incident Category"}
-                    </h4>
-                    <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
-                      {isBn
-                        ? "এক বা একাধিক ক্যাটাগরি একসাথে নির্বাচন করুন"
-                        : "Select one or multiple categories simultaneously"}
-                    </p>
-                  </div>
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 shrink-0">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900">
+                    {isBn
+                      ? "ঘটনার বিভাগ ফিল্টার (মাল্টি-সিলেক্ট)"
+                      : "Filter by Incident Category"}
+                  </h4>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    {isBn
+                      ? "এক বা একাধিক ক্যাটাগরি একসাথে নির্বাচন করুন"
+                      : "Select one or multiple categories"}
+                  </p>
                 </div>
 
                 {activeCategories.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                  >
-                    {isBn ? `সব মুছুন (${activeCategories.length})` : `Clear (${activeCategories.length})`}
-                  </button>
+                  <Button size="small" onClick={handleClear}>
+                    {isBn
+                      ? `সব মুছুন (${activeCategories.length})`
+                      : `Clear (${activeCategories.length})`}
+                  </Button>
                 )}
               </div>
 
-              {/* Scrollable Semantic Groups */}
-              <div className="space-y-3.5 overflow-y-auto pr-1 flex-1">
+              <div className="space-y-4 overflow-y-auto pr-1 flex-1">
                 {FILTER_GROUPS.map((group, groupIdx) => (
-                  <div key={groupIdx} className="space-y-1.5">
-                    <div className="flex items-center gap-1.5 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <span>{group.icon}</span>
-                      <span>{isBn ? group.groupBn : group.groupEn}</span>
+                  <div key={groupIdx} className="space-y-2">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 px-1">
+                      {isBn ? group.groupBn : group.groupEn}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       {group.options.map((opt) => {
                         const Icon = opt.icon;
-                        const isSelected = activeCategories.includes(opt.id as IncidentCategory);
+                        const isSelected = activeCategories.includes(opt.id);
                         const count = categoryCounts[opt.id] ?? 0;
 
                         return (
                           <button
                             key={opt.id}
                             type="button"
-                            onClick={() => handleToggle(opt.id as IncidentCategory)}
-                            className={`w-full p-2 rounded-xl text-left border flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            onClick={() => handleToggle(opt.id)}
+                            className={`w-full p-2.5 min-h-[44px] rounded-lg text-left border flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                               isSelected
-                                ? "bg-blue-50/90 border-blue-500 ring-1 ring-blue-500/20 shadow-xs"
-                                : "bg-white border-slate-100 hover:bg-slate-50 hover:border-slate-200"
+                                ? "bg-blue-50 border-[#1D4ED8]"
+                                : "bg-white border-slate-200 hover:bg-slate-50"
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span
-                                className={`p-1.5 rounded-lg shrink-0 ${
-                                  isSelected
-                                    ? "bg-blue-600 text-white"
-                                    : "bg-slate-100 " + opt.color
+                              <Icon
+                                className={`w-4 h-4 shrink-0 ${
+                                  isSelected ? "text-[#1D4ED8]" : opt.color
                                 }`}
-                              >
-                                <Icon className="w-3.5 h-3.5" />
-                              </span>
+                              />
                               <div className="min-w-0">
                                 <span
-                                  className={`text-xs block font-bold truncate leading-tight ${
-                                    isSelected ? "text-blue-900" : "text-slate-800"
+                                  className={`text-xs block font-semibold truncate ${
+                                    isSelected ? "text-[#1D4ED8]" : "text-slate-900"
                                   }`}
                                 >
                                   {isBn ? opt.labelBn : opt.labelEn}
                                 </span>
-                                <span className="text-[10px] text-slate-400 block truncate leading-tight">
+                                <span className="text-xs text-slate-600 block truncate">
                                   {isBn ? opt.labelEn : opt.labelBn}
                                 </span>
                               </div>
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              {count > 0 ? (
-                                <span
-                                  className={`text-[10px] font-bold font-mono px-1.5 py-0.2 rounded-full border ${
-                                    isSelected
-                                      ? "bg-blue-600 text-white border-blue-600"
-                                      : "bg-slate-100 text-slate-700 border-slate-200"
-                                  }`}
-                                >
+                              {count > 0 && (
+                                <Tag className="m-0 font-mono tabular-nums text-xs">
                                   {count}
-                                </span>
-                              ) : null}
+                                </Tag>
+                              )}
 
-                              {/* Multi-Select Checkbox Indicator */}
                               <div
-                                className={`w-4 h-4 rounded-md flex items-center justify-center transition-colors ${
+                                className={`w-4 h-4 rounded flex items-center justify-center border ${
                                   isSelected
-                                    ? "bg-blue-600 text-white shadow-2xs"
-                                    : "border-2 border-slate-300 bg-white"
+                                    ? "bg-[#1D4ED8] border-[#1D4ED8] text-white"
+                                    : "border-slate-300 bg-white"
                                 }`}
                               >
                                 {isSelected && (
@@ -517,24 +472,23 @@ export default function CategoryFilterPopover({
                 ))}
               </div>
 
-              {/* Bottom Action / Summary Bar */}
               <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-                <div className="text-[11px] text-slate-600 font-medium truncate">
+                <div className="text-xs text-slate-600 font-medium truncate">
                   {activeCategories.length === 0
                     ? isBn
                       ? "সব ক্যাটাগরি প্রদর্শিত হচ্ছে"
                       : "Showing all categories"
                     : isBn
-                    ? `${activeCategories.length}টি ক্যাটাগরি ফিল্টার সক্রিয়`
+                    ? `${activeCategories.length}টি ক্যাটাগরি সক্রিয়`
                     : `${activeCategories.length} categories active`}
                 </div>
-                <button
-                  type="button"
+                <Button
+                  type="primary"
+                  className="dz-btn-info min-h-[40px] sm:min-h-[34px] font-semibold"
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm transition shrink-0 cursor-pointer"
                 >
-                  {isBn ? "প্রয়োগ করুন" : "Apply Filter"}
-                </button>
+                  {isBn ? "প্রয়োগ করুন" : "Apply"}
+                </Button>
               </div>
             </div>
           </>,

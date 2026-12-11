@@ -333,17 +333,17 @@ export default function SafeZonesMap({
       </MapContainer>
 
       {/* Floating Map Legend */}
-      <div className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-md z-[450] text-[9px] sm:text-[10px] font-semibold text-slate-700 flex items-center gap-2 sm:gap-3">
+      <div className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 bg-white border border-[#E2E8F0] rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xs z-[450] text-xs font-medium text-[#334155] flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
           <span>{isBn ? "হাসপাতাল" : "Hospital"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#3730A3]" />
           <span>{isBn ? "পুলিশ স্টেশন / বক্স" : "Police Station / Box"}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#047857]" />
           <span>{isBn ? "ফার্মেসি" : "Pharmacy"}</span>
         </div>
       </div>
@@ -361,15 +361,15 @@ export default function SafeZonesMap({
                 : isBn ? "আমার বর্তমান অবস্থানে যান" : "Go to my current location"
             }
             aria-label={isBn ? "আমার বর্তমান অবস্থান" : "My Current Location"}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all shadow-md cursor-pointer border ${
+            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors shadow-xs cursor-pointer border ${
               userLocation
-                ? "bg-white text-blue-600 border-blue-300 ring-2 ring-blue-500/25 hover:bg-blue-50 hover:shadow-lg"
-                : "bg-white/95 backdrop-blur-md text-slate-700 border-slate-200/90 hover:text-blue-600 hover:bg-white hover:shadow-lg"
-            } active:scale-95`}
+                ? "bg-white text-[#1D4ED8] border-[#1D4ED8] hover:bg-[#EFF6FF]"
+                : "bg-white text-[#334155] border-[#E2E8F0] hover:text-[#1D4ED8] hover:border-[#CBD5E1]"
+            }`}
           >
             <Crosshair
               className={`w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0 ${
-                isLocatingUser ? "animate-spin text-blue-600" : "text-blue-600"
+                isLocatingUser ? "animate-spin text-[#1D4ED8]" : "text-[#1D4ED8]"
               }`}
             />
           </button>

@@ -266,7 +266,7 @@ export default function PolygonDrawerMap({
               }}
             >
               <Tooltip direction="top" offset={[0, -8]}>
-                <span className="text-[11px] font-bold text-blue-900">
+                <span className="text-xs font-semibold text-[#1E40AF]">
                   Your Location (GPS)
                 </span>
               </Tooltip>
@@ -298,9 +298,9 @@ export default function PolygonDrawerMap({
               }}
             >
               <Tooltip direction="top" offset={[0, -10]} opacity={0.95}>
-                <div className="text-xs font-semibold px-1 py-0.5 text-slate-800">
-                  <div className="font-bold text-teal-800">{zone.name}</div>
-                  <div className="text-[10px] text-slate-500">Active Geofence Perimeter</div>
+                <div className="text-xs font-semibold px-1 py-0.5 text-[#0F172A]">
+                  <div className="font-semibold text-[#065F46]">{zone.name}</div>
+                  <div className="text-xs text-[#475569]">Active Geofence Perimeter</div>
                 </div>
               </Tooltip>
             </Polygon>
@@ -331,24 +331,24 @@ export default function PolygonDrawerMap({
                 <Popup className="tactical-marker-popup">
                   <div className="p-1 min-w-[200px] space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase bg-red-100 text-red-800">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#FEF2F2] text-[#B91C1C]">
                         {incident.severity}
                       </span>
-                      <span className="text-[10px] font-semibold text-slate-500">
+                      <span className="text-xs font-medium text-[#475569]">
                         {incident.category}
                       </span>
                     </div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">
+                    <h4 className="text-xs font-semibold text-[#0F172A] leading-tight">
                       {incident.title}
                     </h4>
                     {incident.description && incident.description !== incident.title && (
-                      <p className="text-[11px] text-slate-600 line-clamp-2">
+                      <p className="text-xs text-[#334155] line-clamp-2">
                         {incident.description}
                       </p>
                     )}
                     {incident.zoneName && (
-                      <div className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                      <div className="text-xs font-medium text-[#065F46] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#047857] inline-block" />
                         <span>Zone: {incident.zoneName}</span>
                       </div>
                     )}
@@ -435,7 +435,7 @@ export default function PolygonDrawerMap({
               }}
             >
               <Tooltip direction="top" offset={[0, -12]}>
-                <span className="text-[11px] font-medium text-slate-700">
+                <span className="text-xs font-medium text-[#334155]">
                   {isFirst && !isClosed
                     ? "Click to Close Polygon Ring"
                     : `Vertex ${idx + 1}: ${pos[0].toFixed(4)}, ${pos[1].toFixed(4)}`}
@@ -446,32 +446,32 @@ export default function PolygonDrawerMap({
         })}
       </MapContainer>
 
-      {/* Legend Badge (Kept clean at bottom-left without obstructing zoom controls) */}
-      <div className="absolute bottom-3 left-3 z-[1000] pointer-events-none hidden sm:flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-md text-[10px] text-slate-600">
+      {/* Legend Badge (Clean hairline surface, zero glassmorphism) */}
+      <div className="absolute bottom-3 left-3 z-[1000] pointer-events-none hidden sm:flex items-center gap-2.5 bg-white px-3 py-1.5 rounded-lg border border-[#E2E8F0] shadow-xs text-xs text-[#334155]">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 border border-white" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8] border border-white" />
           <span>Active Drawing</span>
         </div>
-        <span className="text-slate-300">•</span>
+        <span className="text-[#CBD5E1]">·</span>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-white" />
-          <span>Start Point (Click to Close)</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-[#047857] border border-white" />
+          <span>Start Point</span>
         </div>
         {userLocationMarker && (
           <>
-            <span className="text-slate-300">•</span>
+            <span className="text-[#CBD5E1]">·</span>
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 border-2 border-white ring-1 ring-blue-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8] border-2 border-white" />
               <span>My GPS</span>
             </div>
           </>
         )}
         {savedZones.length > 0 && (
           <>
-            <span className="text-slate-300">•</span>
+            <span className="text-[#CBD5E1]">·</span>
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-500 border border-white" />
-              <span>Saved Zones ({savedZones.length})</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0D9488] border border-white" />
+              <span>Saved ({savedZones.length})</span>
             </div>
           </>
         )}
@@ -484,11 +484,11 @@ export default function PolygonDrawerMap({
             type="button"
             onClick={onLocateMe}
             disabled={isLocating}
-            className="w-9 h-9 rounded-xl bg-white/95 hover:bg-white text-slate-800 border border-slate-200/90 shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer backdrop-blur-md hover:text-blue-600 disabled:opacity-60"
+            className="w-10 h-10 rounded-lg bg-white hover:bg-[#F8FAFC] text-[#1D4ED8] border border-[#E2E8F0] shadow-xs flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
             title="Snap to My GPS Location"
             aria-label="My GPS"
           >
-            <LocateFixed className={`w-4 h-4 text-blue-600 ${isLocating ? "animate-spin" : ""}`} />
+            <LocateFixed className={`w-4 h-4 text-[#1D4ED8] ${isLocating ? "animate-spin" : ""}`} />
           </button>
         </div>
       )}
