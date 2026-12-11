@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { ConfigProvider } from "antd";
 import Navbar from "@/components/layout/Navbar";
 import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -9,6 +8,7 @@ import { useLanguageStore } from "@/store/useLanguageStore";
 import { useStatsStore } from "@/store/useStatsStore";
 import { showToast } from "@/store/useToastStore";
 import { getSocket } from "@/lib/socket";
+import { TooltipProvider } from "@/components/shadcn/tooltip";
 import {
   SOCKET_EVENTS,
   getSocketReportId,
@@ -18,7 +18,6 @@ import {
   type ReportExpiredPayload,
   type ReportVerifiedPayload,
 } from "@repo/shared";
-import { dangerZoneFeedTheme } from "@/components/feed/feedTheme";
 import FeedHeader from "@/components/feed/FeedHeader";
 import FeedFilters from "@/components/feed/FeedFilters";
 import IncidentCard from "@/components/feed/IncidentCard";
@@ -465,17 +464,14 @@ export default function FeedPage() {
   );
 
   return (
-    <ConfigProvider theme={dangerZoneFeedTheme}>
+    <TooltipProvider delayDuration={200}>
       <div
-        className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] overflow-x-hidden w-full"
-        style={{
-          fontFamily:
-            "var(--font-jakarta), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        }}
+        data-lang={isBn ? "bn" : "en"}
+        className="min-h-screen flex flex-col bg-[var(--bg-page-stone)] text-[var(--ink-primary)] font-sans overflow-x-hidden w-full"
       >
         <Navbar totalIncidents={activeCount} showFilters={false} />
 
-        <main className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <main className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
           <FeedHeader
             isBn={isBn}
             isLoading={isLoading}
@@ -524,7 +520,10 @@ export default function FeedPage() {
           ) : filteredIncidents.length === 0 ? (
             <FeedEmptyState isBn={isBn} onResetFilters={handleResetFilters} />
           ) : (
-            <div className="space-y-3">
+            <section
+              aria-label={isBn ? "বিপদ সংকেতের তালিকা" : "Incident stream"}
+              className="bg-white rounded-2xl ring-1 ring-black/[0.06] divide-y divide-[var(--hairline)] overflow-hidden"
+            >
               {filteredIncidents.map((incident) => (
                 <IncidentCard
                   key={incident.id}
@@ -545,10 +544,10 @@ export default function FeedPage() {
                   onPostComment={handlePostComment}
                 />
               ))}
-            </div>
+            </section>
           )}
         </main>
       </div>
-    </ConfigProvider>
+    </TooltipProvider>
   );
 }
