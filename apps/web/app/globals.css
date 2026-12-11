@@ -4,30 +4,192 @@
 
 @layer base {
   :root {
-    --color-bg: #f8fafc;
+    /* shadcn/ui Daylight Tokens */
+    --background: 40 27% 95%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 240 10% 4%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 40 20% 92%;
+    --secondary-foreground: 240 10% 4%;
+    --muted: 40 20% 92%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 74% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 22% 86%;
+    --input: 40 22% 86%;
+    --ring: 240 10% 4%;
+    --radius: 0.75rem;
+
+    /* DESIGN.md Daylight Surface & Hairline Tokens */
+    --bg-map-canvas: #f1f3f5;
+    --bg-page-stone: #f7f5f0;
+    --surface-elevated: #ffffff;
+    --surface-floating-glass: rgba(255, 255, 255, 0.94);
+    --surface-recessed: #efece6;
+    --surface-hover: #f4f4f5;
+    --hairline: #e4dfd5;
+    --hairline-map: #e4e4e7;
+    --ring-floating: rgba(9, 9, 11, 0.06);
+    --ink-primary: #09090b;
+    --ink-secondary: #52525b;
+    --ink-muted: #71717a;
+    --action-neutral: #09090b;
+    --action-neutral-hover: #27272a;
+
+    /* DESIGN.md Daylight Semantic Safety Tokens */
+    --safety-critical: #c81e1e;
+    --safety-critical-tint: #fef2f2;
+    --safety-critical-ink: #991b1b;
+    --safety-critical-ring: #fecaca;
+    --safety-caution: #c2410c;
+    --safety-caution-tint: #fff7ed;
+    --safety-caution-ink: #9a3412;
+    --safety-caution-ring: #fed7aa;
+    --safety-advisory: #b45309;
+    --safety-advisory-tint: #fffbeb;
+    --safety-advisory-ink: #92400e;
+    --safety-advisory-ring: #fde68a;
+    --safety-safe: #047857;
+    --safety-safe-tint: #ecfdf5;
+    --safety-safe-ink: #065f46;
+    --safety-safe-ring: #a7f3d0;
+    --safety-verified: #1d4ed8;
+    --safety-verified-tint: #eff6ff;
+    --safety-verified-ink: #1e40af;
+    --safety-verified-ring: #bfdbfe;
+
+    /* Preserved legacy variables for unmigrated routes */
+    --color-bg: #f7f5f0;
     --color-surface: #ffffff;
-    --color-border: #e2e8f0;
-    --color-text: #0f172a;
-    --color-text-muted: #64748b;
+    --color-border: #e4dfd5;
+    --color-text: #09090b;
+    --color-text-muted: #52525b;
+  }
+
+  .dark {
+    /* shadcn/ui Night Tokens */
+    --background: 40 6% 7%;
+    --foreground: 0 0% 98%;
+    --card: 240 6% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 6% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 36 6% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 36 6% 14%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 6% 17%;
+    --input: 40 6% 17%;
+    --ring: 0 0% 98%;
+
+    /* DESIGN.md Night Surface & Hairline Tokens */
+    --bg-map-canvas: #0b0d10;
+    --bg-page-stone: #121210;
+    --surface-elevated: #1b1b1e;
+    --surface-floating-glass: rgba(24, 24, 27, 0.90);
+    --surface-recessed: #262522;
+    --surface-hover: #27272a;
+    --hairline: #2e2d29;
+    --hairline-map: #27272a;
+    --ring-floating: rgba(255, 255, 255, 0.10);
+    --ink-primary: #fafafa;
+    --ink-secondary: #a1a1aa;
+    --ink-muted: #a1a1aa;
+    --action-neutral: #fafafa;
+    --action-neutral-hover: #e4e4e7;
+
+    /* DESIGN.md Night Semantic Safety Tokens */
+    --safety-critical: #ef4444;
+    --safety-critical-tint: rgba(239, 68, 68, 0.14);
+    --safety-critical-ink: #fca5a5;
+    --safety-critical-ring: rgba(239, 68, 68, 0.30);
+    --safety-caution: #f97316;
+    --safety-caution-tint: rgba(249, 115, 22, 0.14);
+    --safety-caution-ink: #fdba74;
+    --safety-caution-ring: rgba(249, 115, 22, 0.30);
+    --safety-advisory: #f59e0b;
+    --safety-advisory-tint: rgba(245, 158, 11, 0.14);
+    --safety-advisory-ink: #fde68a;
+    --safety-advisory-ring: rgba(245, 158, 11, 0.30);
+    --safety-safe: #10b981;
+    --safety-safe-tint: rgba(16, 185, 129, 0.14);
+    --safety-safe-ink: #6ee7b7;
+    --safety-safe-ring: rgba(16, 185, 129, 0.30);
+    --safety-verified: #3b82f6;
+    --safety-verified-tint: rgba(59, 130, 246, 0.16);
+    --safety-verified-ink: #93c5fd;
+    --safety-verified-ring: rgba(59, 130, 246, 0.30);
+
+    --color-bg: #121210;
+    --color-surface: #1b1b1e;
+    --color-border: #2e2d29;
+    --color-text: #fafafa;
+    --color-text-muted: #a1a1aa;
   }
 
   body {
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-inter), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-page-stone);
+    color: var(--ink-primary);
+    font-family: var(--font-jakarta), var(--font-hind-siliguri), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  /* Accessible solid focus states */
   *:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .dark *:focus-visible {
+    outline: 2px solid #60a5fa;
     outline-offset: 2px;
   }
 }
 
-/* Ant Design + Tailwind v3 Preflight compatibility: keep solid primary button fill intact */
+/* Mandatory Bangla Diacritic & Matra Protection (DESIGN.md Section 4) */
+html[lang="bn"] body,
+[data-lang="bn"] {
+  line-height: 1.6;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+[data-lang="bn"] h1,
+[data-lang="bn"] h2 {
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+html[lang="bn"] h3,
+html[lang="bn"] p,
+[data-lang="bn"] h3,
+[data-lang="bn"] p,
+.bn-text {
+  line-height: 1.6;
+  overflow: visible;
+}
+
+.bn-pill {
+  line-height: 1.5;
+  min-height: 38px;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+/* Ant Design + Tailwind v3 Preflight compatibility for unmigrated routes */
 button.ant-btn-primary:not(:disabled),
 a.ant-btn-primary:not(.ant-btn-disabled) {
   background-color: #c81e1e;
@@ -50,21 +212,21 @@ a.ant-btn-primary:not(.ant-btn-disabled):active {
 }
 
 button.ant-btn.dz-btn-dark:not(:disabled) {
-  background-color: #0f172a;
-  border-color: #0f172a;
+  background-color: #09090b;
+  border-color: #09090b;
   color: #ffffff;
 }
 
 button.ant-btn.dz-btn-dark:not(:disabled):hover {
-  background-color: #1e293b;
-  border-color: #1e293b;
+  background-color: #27272a;
+  border-color: #27272a;
   color: #ffffff;
 }
 
 button.ant-btn.dz-btn-hud-critical:not(:disabled) {
   background-color: #fef2f2;
   border-color: #fecaca;
-  color: #b91c1c;
+  color: #991b1b;
 }
 
 button.ant-btn.dz-btn-info:not(:disabled),
@@ -81,20 +243,13 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):hover {
   color: #ffffff;
 }
 
-button.ant-btn.dz-btn-info:not(:disabled):active,
-a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
-  background-color: #1e3a8a;
-  border-color: #1e3a8a;
-  color: #ffffff;
-}
-
-/* Light Map Styling Overrides with GPU Subpixel Stabilization */
+/* Map Styling Overrides with GPU Subpixel Stabilization */
 .leaflet-container {
   font-family: inherit;
   z-index: 0;
   width: 100%;
   height: 100%;
-  background-color: #f1f5f9 !important;
+  background-color: var(--bg-map-canvas) !important;
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
@@ -106,47 +261,46 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   -webkit-backface-visibility: hidden;
 }
 
+/* Quiet Positron-style Daylight & Dark-Matter Night tile treatments (zero API key watermarks) */
+.dz-tiles-quiet-light .leaflet-tile-pane {
+  filter: grayscale(0.78) contrast(0.92) brightness(1.04) saturate(0.45);
+}
+
+.dz-tiles-quiet-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.92) contrast(0.95) grayscale(0.45);
+}
+
 .leaflet-marker-icon,
 .leaflet-marker-shadow {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
-/* Clean White Zoom Controls */
+/* Keep Leaflet default bar clean if used on secondary route maps (/safe-zones, /routes, /alerts) */
 .leaflet-bar {
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-  border-radius: 12px !important;
+  border: 1px solid rgba(9, 9, 11, 0.08) !important;
+  box-shadow: 0 8px 24px rgba(9, 9, 11, 0.1) !important;
+  border-radius: 9999px !important;
   overflow: hidden;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 .leaflet-bar a {
-  background-color: #ffffff !important;
-  color: #1e293b !important;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #09090b !important;
+  border-bottom: 1px solid rgba(9, 9, 11, 0.08) !important;
   width: 36px !important;
   height: 36px !important;
   line-height: 36px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
-  transition: all 0.2s ease !important;
 }
 
-.leaflet-bar a:hover {
-  background-color: #f8fafc !important;
-  color: #2563eb !important;
-}
-
-/* Clean White Leaflet Popups */
-/* Zero out default Leaflet divIcon square boxes and borders */
 .leaflet-div-icon {
   background: transparent !important;
   border: none !important;
 }
 
-/* Tactical Danger Pin: DO NOT apply CSS transition on root marker transform (prevents subpixel jitter) */
+/* Tactical Danger Pin */
 .custom-danger-pin {
   will-change: z-index;
 }
@@ -166,7 +320,6 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   transform: scale(1.15) translateY(-2px);
 }
 
-/* Subtle Tactical Sonar Pulse Ring (Hardware-accelerated, prevents subpixel shaking) */
 @keyframes tactical-danger-halo {
   0% {
     transform: scale(1);
@@ -190,7 +343,6 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   pointer-events: none;
 }
 
-/* Calm, jitter-free user GPS radar pulse */
 @keyframes user-gps-radar {
   0% {
     transform: scale(0.95);
@@ -214,48 +366,55 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   pointer-events: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .tactical-halo-pulse,
+  .user-gps-sonar {
+    animation: none !important;
+  }
+}
+
 /* Tactical Quick-Glance Leaflet Tooltip */
 .leaflet-tooltip.tactical-marker-tooltip {
-  background: rgba(15, 23, 42, 0.94) !important;
+  background: rgba(9, 9, 11, 0.94) !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(51, 65, 85, 0.8) !important;
-  border-radius: 10px !important;
-  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 9999px !important;
+  color: #fafafa !important;
   font-family: inherit !important;
-  padding: 4px 8px !important;
-  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4) !important;
+  padding: 5px 12px !important;
+  box-shadow: 0 10px 24px -5px rgba(0, 0, 0, 0.35) !important;
   white-space: nowrap !important;
 }
 
 .leaflet-tooltip.tactical-marker-tooltip::before {
-  border-top-color: rgba(15, 23, 42, 0.94) !important;
+  border-top-color: rgba(9, 9, 11, 0.94) !important;
 }
+
+/* Theme-Aware Leaflet Popups */
 .leaflet-popup-content-wrapper {
-  background: #ffffff !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  background: var(--surface-elevated) !important;
   border-radius: 16px !important;
-  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08) !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 16px 36px -6px rgba(9, 9, 11, 0.16), 0 0 0 1px var(--ring-floating) !important;
+  border: none !important;
   padding: 0 !important;
   overflow: hidden;
-  color: #0f172a !important;
+  color: var(--ink-primary) !important;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  line-height: 1.4 !important;
+  line-height: 1.5 !important;
 }
 
 .leaflet-popup-tip {
-  background: #ffffff !important;
+  background: var(--surface-elevated) !important;
   box-shadow: none !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border: 1px solid var(--ring-floating) !important;
 }
 
 .leaflet-container a.leaflet-popup-close-button {
-  color: #64748b !important;
+  color: var(--ink-muted) !important;
   padding: 6px !important;
   top: 8px !important;
   right: 8px !important;
@@ -263,16 +422,15 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
 }
 
 .leaflet-container a.leaflet-popup-close-button:hover {
-  color: #0f172a !important;
+  color: var(--ink-primary) !important;
 }
 
-/* Ensure all links and text inside Leaflet popups inherit their intended Tailwind colors */
 .leaflet-container .leaflet-popup-content a {
   color: inherit;
   text-decoration: none;
 }
 
-/* Sleek custom scrollbars for light feeds */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -283,15 +441,14 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(203, 213, 225, 0.8);
+  background: rgba(113, 113, 122, 0.32);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 1);
+  background: rgba(113, 113, 122, 0.55);
 }
 
-/* Hide scrollbar for clean UI elements while keeping functionality */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -321,7 +478,6 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   animation-play-state: paused;
 }
 
-/* Glowing Scanning Laser Line */
 @keyframes scan-laser {
   0% {
     transform: translateX(-100%);
@@ -335,4 +491,3 @@ a.ant-btn.dz-btn-info:not(.ant-btn-disabled):active {
   animation: scan-laser 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform;
 }
-
