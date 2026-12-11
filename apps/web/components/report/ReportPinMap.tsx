@@ -89,7 +89,7 @@ export default function ReportPinMap({
     !isNaN(deviceLng);
 
   return (
-    <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 shadow-xs z-0 select-none bg-slate-100">
+    <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden ring-1 ring-black/[0.06] z-0 select-none bg-[var(--bg-map-canvas)]">
       <div className="absolute top-3 right-3 z-[500]">
         <MapLayerSwitcher compact />
       </div>
@@ -165,27 +165,28 @@ export default function ReportPinMap({
         />
       </MapContainer>
 
-      {/* Floating Action Controls (Bottom-Right) */}
-      <div className="absolute bottom-3 right-3 z-[1000] flex items-center gap-2">
+      {/* Bottom Overlay Bar: Guidance Pill + GPS Snap Button (zero overlap) */}
+      <div className="absolute inset-x-3 bottom-3 z-[1000] flex items-end justify-between gap-2 pointer-events-none">
+        <div className="min-w-0 hidden sm:block">
+          <span className="inline-block max-w-full truncate text-[11px] font-medium text-[var(--ink-secondary)] bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full ring-1 ring-black/[0.06] shadow-floating-day">
+            {hasDeviceGps
+              ? "Blue dot = Your Device • 200m Radar"
+              : "Click map to place hazard pin"}
+          </span>
+        </div>
+
         {(onLocateMe || (hasDeviceGps && onSnapToDevice)) && (
           <button
             type="button"
             onClick={onLocateMe || onSnapToDevice}
             disabled={isLocating}
-            className="w-9 h-9 rounded-xl bg-white/95 hover:bg-white text-slate-800 border border-slate-200/90 shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer backdrop-blur-md hover:text-blue-600 disabled:opacity-60"
+            className="pointer-events-auto shrink-0 ml-auto w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[var(--ink-primary)] ring-1 ring-black/[0.06] shadow-floating-day flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md hover:text-[#1D4ED8] disabled:opacity-60"
             title={isBn ? "আমার বর্তমান জিপিএস স্থানে পিন বসান" : "Snap pin to current GPS location"}
             aria-label={isBn ? "আমার বর্তমান অবস্থান" : "Use current location"}
           >
-            <Crosshair className={`w-4 h-4 text-blue-600 ${isLocating ? "animate-spin" : ""}`} />
+            <Crosshair className={`w-4 h-4 text-[#1D4ED8] ${isLocating ? "animate-spin" : ""}`} />
           </button>
         )}
-      </div>
-
-      {/* Help text at bottom-left */}
-      <div className="absolute bottom-2 left-3 z-[1000] pointer-events-none hidden sm:block">
-        <span className="text-[10px] font-medium text-slate-600 bg-white/80 backdrop-blur-xs px-2 py-0.5 rounded-md border border-slate-200/60 shadow-2xs">
-          {hasDeviceGps ? "Blue dot = Your Device • Colored circle = 200m Radar" : "Click anywhere on map to reposition hazard pin"}
-        </span>
       </div>
     </div>
   );

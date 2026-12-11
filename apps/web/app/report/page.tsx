@@ -23,7 +23,6 @@ import {
   Sparkles,
   MapPin,
   Crosshair,
-  Navigation,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -34,15 +33,12 @@ import {
   Clock,
   Moon,
   Sun,
-  Lock,
   ArrowRight,
   RefreshCw,
-  PhoneCall,
   ExternalLink,
   Copy,
   Check,
   Info,
-  HelpCircle,
   FileText,
   Grab,
   Skull,
@@ -56,8 +52,8 @@ import LocationSearchBar, { GeocodedLocation } from "@/components/map/LocationSe
 const ReportPinMap = dynamic(() => import("@/components/report/ReportPinMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-72 sm:h-80 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-500 gap-2">
-      <RefreshCw className="w-6 h-6 animate-spin text-slate-400" />
+    <div className="w-full h-72 sm:h-80 rounded-2xl bg-[var(--surface-recessed)] ring-1 ring-black/[0.06] flex flex-col items-center justify-center text-[var(--ink-secondary)] gap-2">
+      <RefreshCw className="w-6 h-6 animate-spin text-[var(--ink-muted)]" />
       <span className="text-xs font-semibold">Loading interactive GPS map...</span>
     </div>
   ),
@@ -302,13 +298,6 @@ const CATEGORIES: CategoryDefinition[] = [
     expiryHintEn: "Active for 24 hours",
     expiryHintBn: "২৪ ঘণ্টা সক্রিয় থাকবে",
   },
-];
-
-const QUICK_PROMPTS = [
-  { en: "Armed individuals spotted on motorcycles", bn: "মোটরসাইকেলে অস্ত্রধারী দল দেখা গেছে" },
-  { en: "Pitch dark alley for 200m; streetlamps broken", bn: "২০০ মিটার অন্ধকার রাস্তা; সড়কবাতি নষ্ট" },
-  { en: "Snatchers targeting pedestrians near footbridge", bn: "ফুটব্রিজের কাছে পথচারীদের ওপর ছিনতাই চলছে" },
-  { en: "Illegal toll collection blocking transport", bn: "অবৈধ চাঁদাবাজির কারণে যানবাহন আটকে আছে" },
 ];
 
 export default function ReportPage() {
@@ -866,50 +855,47 @@ export default function ReportPage() {
   }, [resolvedCategory]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-red-500 selection:text-white">
-      {/* Premium Top Navigation (Integrated Language Switcher, No RouteTestNav strip) */}
+    <div
+      data-lang={isBn ? "bn" : "en"}
+      className="min-h-screen flex flex-col bg-[var(--bg-page-stone)] text-[var(--ink-primary)] font-sans overflow-x-clip w-full"
+    >
       <Navbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Subtle Emergency Dispatch Advisory */}
-        <div className="bg-slate-100/90 border border-slate-200/90 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-slate-600 shadow-2xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-            <span className="truncate">
-              {isBn
-                ? "সরাসরি বা জীবননাশের আশঙ্কা থাকলে অনলাইনের অপেক্ষায় না থেকে এখনই ৯৯৯-এ ফোন করুন।"
-                : "If in immediate life-threatening danger, dial 999 dispatch directly before filing."}
-            </span>
-          </div>
-          <a
-            href="tel:999"
-            className="font-bold text-red-600 hover:text-red-700 hover:underline shrink-0 text-xs flex items-center gap-1"
-          >
-            <PhoneCall className="w-3.5 h-3.5" />
-            <span>999</span>
-          </a>
-        </div>
-
-        {/* Success Confirmation Modal / Card */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+        {/* Success Confirmation Sheet */}
         {createdReport ? (
-          <div className="bg-white border border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-md shadow-emerald-500/5 animate-in fade-in-50 zoom-in-95 duration-200 space-y-6">
+          <section className="bg-white rounded-2xl ring-1 ring-[#A7F3D0] p-5 sm:p-8 space-y-6 animate-in fade-in-50 zoom-in-95 duration-200">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/20">
-                <CheckCircle2 className="w-7 h-7" />
+              <div className="w-11 h-11 rounded-full bg-[#ECFDF5] text-[#047857] ring-1 ring-[#A7F3D0] flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} />
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`text-xs font-bold uppercase tracking-wider text-[#065F46] bg-[#ECFDF5] px-3 py-1 rounded-full ring-1 ring-[#A7F3D0] ${
+                      isBn ? "leading-[1.5]" : ""
+                    }`}
+                  >
                     {isBn ? "রিপোর্ট সফলভাবে প্রকাশিত" : "Incident Published Successfully"}
                   </span>
-                  <span className="text-xs font-mono text-slate-500">
+                  <span className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
                     ID: {createdReport.id?.substring(0, 8)}
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  {isBn ? "নাগরিক নিরাপত্তা তথ্য ডাটাবেসে সংরক্ষিত হয়েছে" : "Hazard Verified & Live on Bangladesh Safety Grid"}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <h1
+                  className={`text-xl sm:text-2xl font-bold text-[var(--ink-primary)] ${
+                    isBn ? "leading-[1.4] tracking-normal" : "leading-[1.2] tracking-tight"
+                  }`}
+                >
+                  {isBn
+                    ? "নাগরিক নিরাপত্তা তথ্য ডাটাবেসে সংরক্ষিত হয়েছে"
+                    : "Hazard Verified & Live on Bangladesh Safety Grid"}
+                </h1>
+                <p
+                  className={`text-xs sm:text-sm text-[var(--ink-secondary)] ${
+                    isBn ? "leading-[1.65]" : "leading-relaxed"
+                  }`}
+                >
                   {isBn
                     ? "আপনার রিপোর্টটি পোস্টজিআইএস স্থানিক ইনডেক্সিং এবং ১৫০ মিটার গোপনীয়তা ফাজিং সম্পন্ন করে জনসাধারণের জন্য লাইভ করা হয়েছে। নিকটবর্তী নাগরিকগণ এই সংকেত পাবেন।"
                     : "Your report has been spatially indexed with PostGIS and broadcasted across the live civic safety network with 150m privacy fuzzing applied."}
@@ -917,42 +903,54 @@ export default function ReportPage() {
               </div>
             </div>
 
-            {/* Quick Summary Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-              <div>
-                <span className="text-slate-400 font-medium block">{isBn ? "শ্রেণি" : "Category"}</span>
-                <span className="font-bold text-slate-900">{selectedCategoryDef.labelEn}</span>
+            {/* Unified 4-Metric Hairline Summary Strip (zero boxed sub-cards) */}
+            <div className="bg-[var(--surface-recessed)]/60 rounded-2xl ring-1 ring-[var(--hairline)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--hairline)] text-xs overflow-hidden">
+              <div className="p-4 space-y-1">
+                <span className={`text-[var(--ink-muted)] font-medium block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? "শ্রেণি" : "Category"}
+                </span>
+                <span className={`font-semibold text-[var(--ink-primary)] block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? selectedCategoryDef.labelBn : selectedCategoryDef.labelEn}
+                </span>
               </div>
-              <div>
-                <span className="text-slate-400 font-medium block">{isBn ? "ঝুঁকির মাত্রা" : "Severity"}</span>
+              <div className="p-4 space-y-1 border-l sm:border-l-0 border-[var(--hairline)]">
+                <span className={`text-[var(--ink-muted)] font-medium block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? "ঝুঁকির মাত্রা" : "Severity"}
+                </span>
                 <span
-                  className={`font-black ${
+                  className={`font-bold block ${
                     severity === "HIGH"
-                      ? "text-red-600"
+                      ? "text-[#C81E1E]"
                       : severity === "MEDIUM"
-                      ? "text-amber-600"
-                      : "text-emerald-600"
+                        ? "text-[#C2410C]"
+                        : "text-[#047857]"
                   }`}
                 >
                   {severity}
                 </span>
               </div>
-              <div>
-                <span className="text-slate-400 font-medium block">{isBn ? "স্থান স্থানাঙ্ক" : "Coordinates"}</span>
-                <span className="font-mono font-semibold text-slate-800">
+              <div className="p-4 space-y-1">
+                <span className={`text-[var(--ink-muted)] font-medium block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? "স্থান স্থানাঙ্ক" : "Coordinates"}
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-[var(--ink-primary)] block">
                   {latitude.toFixed(4)}, {longitude.toFixed(4)}
                 </span>
               </div>
-              <div>
-                <span className="text-slate-400 font-medium block">{isBn ? "মেয়াদকাল" : "Expiry"}</span>
-                <span className="font-bold text-slate-900">{selectedCategoryDef.expiryHintEn}</span>
+              <div className="p-4 space-y-1 border-l sm:border-l-0 border-[var(--hairline)]">
+                <span className={`text-[var(--ink-muted)] font-medium block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? "মেয়াদকাল" : "Expiry"}
+                </span>
+                <span className={`font-semibold text-[var(--ink-primary)] block ${isBn ? "leading-[1.5]" : ""}`}>
+                  {isBn ? selectedCategoryDef.expiryHintBn : selectedCategoryDef.expiryHintEn}
+                </span>
               </div>
             </div>
 
             {mediaUploadStatus === "uploaded" && (
-              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="font-semibold">
+              <div className="p-3.5 rounded-2xl bg-[#ECFDF5] ring-1 ring-[#A7F3D0] text-[#065F46] text-xs flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" strokeWidth={1.75} />
+                <span className={`font-semibold ${isBn ? "leading-[1.55]" : ""}`}>
                   {isBn
                     ? "সংযুক্ত ছবির প্রমাণ সফলভাবে আপলোড এবং গোপনীয়তা প্রক্রিয়াকরণ সম্পন্ন হয়েছে।"
                     : "Attached photo evidence was uploaded and processed through the privacy pipeline."}
@@ -960,17 +958,18 @@ export default function ReportPage() {
               </div>
             )}
 
-            {(mediaUploadStatus === "failed" || (mediaUploadStatus === "uploading" && isRetryingMedia)) && (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {(mediaUploadStatus === "failed" ||
+              (mediaUploadStatus === "uploading" && isRetryingMedia)) && (
+              <div className="p-4 rounded-2xl bg-[#FFFBEB] ring-1 ring-[#FDE68A] text-[#92400E] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" strokeWidth={1.75} />
                   <div className="space-y-0.5">
-                    <p className="font-bold">
+                    <p className={`font-bold ${isBn ? "leading-[1.5]" : ""}`}>
                       {isBn
                         ? "রিপোর্টটি ছবি ছাড়াই প্রকাশিত হয়েছে"
                         : "Incident published without photo evidence"}
                     </p>
-                    <p className="text-amber-800">
+                    <p className={isBn ? "leading-[1.55]" : ""}>
                       {mediaUploadError ||
                         (isBn
                           ? "ছবি আপলোডের সময় একটি ত্রুটি ঘটেছে।"
@@ -983,9 +982,12 @@ export default function ReportPage() {
                     type="button"
                     onClick={handleRetryMediaUpload}
                     disabled={isRetryingMedia}
-                    className="shrink-0 py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="shrink-0 min-h-[38px] py-2 px-4 rounded-full bg-[#B45309] hover:bg-[#92400E] disabled:opacity-60 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isRetryingMedia ? "animate-spin" : ""}`} />
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${isRetryingMedia ? "animate-spin" : ""}`}
+                      strokeWidth={1.75}
+                    />
                     <span>
                       {isRetryingMedia
                         ? isBn
@@ -1000,169 +1002,173 @@ export default function ReportPage() {
               </div>
             )}
 
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+            {/* Confirmation Actions */}
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
               <Link
                 href={`/reports/${createdReport.id}`}
-                className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm shadow-blue-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                className={`w-full sm:flex-1 min-h-[44px] py-2.5 px-5 rounded-full bg-[#09090B] hover:bg-[#27272A] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  isBn ? "leading-[1.5]" : ""
+                }`}
               >
-                <span>{isBn ? "লাইভ ফিডে রিপোর্ট দেখুন" : "View Live Report on Safety Map"}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>
+                  {isBn ? "লাইভ ফিডে রিপোর্ট দেখুন" : "View Live Report on Safety Map"}
+                </span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
               </Link>
 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="w-full sm:w-auto py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className={`w-full sm:w-auto min-h-[44px] py-2.5 px-5 rounded-full bg-[var(--surface-recessed)] hover:bg-[#E4DFD5] text-[var(--ink-primary)] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  isBn ? "leading-[1.5]" : ""
+                }`}
               >
-                {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedLink ? (isBn ? "লিঙ্ক কপি হয়েছে" : "Link Copied!") : (isBn ? "শেয়ার লিঙ্ক" : "Share Alert")}</span>
+                {copiedLink ? (
+                  <Check className="w-4 h-4 text-[#047857]" strokeWidth={1.75} />
+                ) : (
+                  <Copy className="w-4 h-4 text-[var(--ink-secondary)]" strokeWidth={1.75} />
+                )}
+                <span>
+                  {copiedLink
+                    ? isBn
+                      ? "লিঙ্ক কপি হয়েছে"
+                      : "Link Copied!"
+                    : isBn
+                      ? "শেয়ার লিঙ্ক"
+                      : "Share Alert"}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="w-full sm:w-auto py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                className={`w-full sm:w-auto min-h-[44px] py-2.5 px-5 rounded-full bg-white hover:bg-[var(--surface-hover)] text-[var(--ink-primary)] ring-1 ring-black/[0.08] font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  isBn ? "leading-[1.5]" : ""
+                }`}
               >
                 <span>{isBn ? "নতুন রিপোর্ট করুন" : "Report Another Hazard"}</span>
               </button>
             </div>
-          </div>
+          </section>
         ) : (
           /* Main Submission Experience */
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shadow-xs">
-                    <ShieldAlert className="w-4 h-4" />
-                  </div>
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    {isBn ? "নাগরিক বিপদ সংকেত রিপোর্ট" : "Report Hazard & Danger Zone"}
-                  </h1>
+          <form onSubmit={handleSubmit} className="space-y-6 pb-4">
+            {/* Clean Open Page Header */}
+            <header className="pb-3 border-b border-[var(--hairline)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#FEF2F2] text-[#C81E1E] ring-1 ring-[#FECACA] flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-4 h-4" strokeWidth={1.75} />
                 </div>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  {isBn
-                    ? "সরাসরি নাগরিক তথ্যের মাধ্যমে জননিরাপত্তা জোরদার করুন। জিপিএস যাচাইকরণের পর তথ্য লাইভ ম্যাপে যোগ হবে।"
-                    : "Crowdsource community safety in real-time. Verified reports update live heatmaps and route pathfinding."}
-                </p>
-              </div>
-
-              {/* Security Telemetry Badges */}
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">
-                  <Lock className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{isBn ? "১৫০মি গোপনীয়তা সুরক্ষা" : "150m Privacy Fuzzed"}</span>
-                </div>
-                <div
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold ${
-                    gpsEvaluation.isVerified
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                      : "bg-amber-50 border-amber-200 text-amber-800"
+                <h1
+                  className={`text-xl sm:text-[26px] font-bold text-[var(--ink-primary)] ${
+                    isBn ? "leading-[1.4] tracking-normal" : "leading-[1.2] tracking-tight"
                   }`}
                 >
-                  <Navigation
-                    className={`w-3.5 h-3.5 ${
-                      gpsEvaluation.isVerified ? "text-emerald-600" : "text-amber-600"
-                    }`}
-                  />
-                  <span>
-                    {gpsEvaluation.isVerified
-                      ? isBn
-                        ? "হার্ডওয়্যার জিপিএস যাচাইকৃত"
-                        : "Hardware GPS Verified"
-                      : isBn
-                        ? "ম্যানুয়াল পিন / অযাচাইকৃত"
-                        : "Manual Pin / Unverified GPS"}
-                  </span>
-                </div>
+                  {isBn ? "নাগরিক বিপদ সংকেত রিপোর্ট" : "Report Hazard & Danger Zone"}
+                </h1>
               </div>
-            </div>
+            </header>
 
-            {/* Error Banner */}
+            {/* Validation Error Alert */}
             {errorMessage && (
-              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start gap-3 animate-in fade-in-50 duration-150">
-                <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-[#FEF2F2] ring-1 ring-[#FECACA] text-[#991B1B] text-xs sm:text-sm flex items-start gap-3 animate-in fade-in-50 duration-150">
+                <AlertTriangle className="w-5 h-5 text-[#C81E1E] shrink-0 mt-0.5" strokeWidth={1.75} />
                 <div className="flex-1 space-y-1">
-                  <p className="font-bold">{isBn ? "রিপোর্ট জমা সংক্রান্ত ত্রুটি:" : "Submission Validation Alert:"}</p>
-                  <p className="leading-relaxed">{errorMessage}</p>
+                  <p className={`font-bold ${isBn ? "leading-[1.5]" : ""}`}>
+                    {isBn ? "রিপোর্ট জমা সংক্রান্ত ত্রুটি:" : "Submission Validation Alert:"}
+                  </p>
+                  <p className={isBn ? "leading-[1.6]" : "leading-relaxed"}>{errorMessage}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setErrorMessage(null)}
-                  className="p-1 rounded-lg hover:bg-red-100 text-red-500"
+                  className="p-1.5 rounded-full hover:bg-[#FEE2E2] text-[#991B1B] cursor-pointer"
+                  aria-label="Dismiss error"
                 >
-                  <XCircle className="w-4 h-4" />
+                  <XCircle className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Left Column: Category, Severity, Description, Evidence (7 cols) */}
-              <div className="lg:col-span-7 space-y-6">
-                {/* Step 1: Category Selection (Option A: Smart Combine) */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Consolidated Sheet: Steps 1–4 (7 cols) */}
+              <div className="lg:col-span-7 bg-white rounded-2xl ring-1 ring-black/[0.06] divide-y divide-[var(--hairline)]">
+                {/* Step 1: Category Selection (Smart Auto-Combine) */}
+                <section className="p-5 sm:p-6 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                        isBn ? "leading-[1.5]" : ""
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#09090B] text-white inline-flex items-center justify-center text-[10px] font-mono font-bold">
                         1
                       </span>
-                      <span>{isBn ? "বিপদের ক্যাটাগরি ট্যাগ নির্বাচন" : "Select Incident Category Tags"}</span>
+                      <span>
+                        {isBn ? "বিপদের ক্যাটাগরি ট্যাগ নির্বাচন" : "Select Incident Category Tags"}
+                      </span>
                     </label>
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className={`text-xs font-medium text-[var(--ink-muted)] ${isBn ? "leading-[1.5]" : ""}`}>
                       {isBn ? "প্রয়োজনে দুটি ট্যাগ একসাথে নির্বাচন করুন" : "Select tags (auto-combines)"}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 p-2 bg-slate-50/80 border border-slate-200 rounded-xl">
+                  <div className="flex flex-wrap gap-2 p-3 bg-[var(--surface-recessed)] rounded-2xl">
                     {[
-                      { id: "SNATCHING", labelEn: CATEGORY_VISUALS.SNATCHING.labelEn, labelBn: CATEGORY_VISUALS.SNATCHING.labelBn, icon: CATEGORY_VISUALS.SNATCHING.icon, color: "text-orange-700" },
-                      { id: "ARMED_ASSAULT", labelEn: CATEGORY_VISUALS.ARMED_ASSAULT.labelEn, labelBn: CATEGORY_VISUALS.ARMED_ASSAULT.labelBn, icon: CATEGORY_VISUALS.ARMED_ASSAULT.icon, color: "text-rose-700" },
-                      { id: "THEFT", labelEn: CATEGORY_VISUALS.THEFT.labelEn, labelBn: CATEGORY_VISUALS.THEFT.labelBn, icon: CATEGORY_VISUALS.THEFT.icon, color: "text-amber-700" },
-                      { id: "ROBBERY", labelEn: CATEGORY_VISUALS.ROBBERY.labelEn, labelBn: CATEGORY_VISUALS.ROBBERY.labelBn, icon: CATEGORY_VISUALS.ROBBERY.icon, color: "text-red-700" },
-                      { id: "YOUTH_GANG_ACTIVITY", labelEn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelEn, labelBn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelBn, icon: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.icon, color: "text-violet-700" },
-                      { id: "EXTORTION", labelEn: CATEGORY_VISUALS.EXTORTION.labelEn, labelBn: CATEGORY_VISUALS.EXTORTION.labelBn, icon: CATEGORY_VISUALS.EXTORTION.icon, color: "text-purple-700" },
-                      { id: "DRUG_RELATED_CRIME", labelEn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelEn, labelBn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelBn, icon: CATEGORY_VISUALS.DRUG_RELATED_CRIME.icon, color: "text-blue-700" },
-                      { id: "ROAD_ACCIDENT", labelEn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelEn, labelBn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelBn, icon: CATEGORY_VISUALS.ROAD_ACCIDENT.icon, color: "text-emerald-700" },
-                      { id: "UNLIT_ROAD", labelEn: CATEGORY_VISUALS.UNLIT_ROAD.labelEn, labelBn: CATEGORY_VISUALS.UNLIT_ROAD.labelBn, icon: CATEGORY_VISUALS.UNLIT_ROAD.icon, color: "text-slate-700" },
+                      { id: "SNATCHING", labelEn: CATEGORY_VISUALS.SNATCHING.labelEn, labelBn: CATEGORY_VISUALS.SNATCHING.labelBn, icon: CATEGORY_VISUALS.SNATCHING.icon, color: "text-[#C2410C]" },
+                      { id: "ARMED_ASSAULT", labelEn: CATEGORY_VISUALS.ARMED_ASSAULT.labelEn, labelBn: CATEGORY_VISUALS.ARMED_ASSAULT.labelBn, icon: CATEGORY_VISUALS.ARMED_ASSAULT.icon, color: "text-[#C81E1E]" },
+                      { id: "THEFT", labelEn: CATEGORY_VISUALS.THEFT.labelEn, labelBn: CATEGORY_VISUALS.THEFT.labelBn, icon: CATEGORY_VISUALS.THEFT.icon, color: "text-[#B45309]" },
+                      { id: "ROBBERY", labelEn: CATEGORY_VISUALS.ROBBERY.labelEn, labelBn: CATEGORY_VISUALS.ROBBERY.labelBn, icon: CATEGORY_VISUALS.ROBBERY.icon, color: "text-[#991B1B]" },
+                      { id: "YOUTH_GANG_ACTIVITY", labelEn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelEn, labelBn: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.labelBn, icon: CATEGORY_VISUALS.YOUTH_GANG_ACTIVITY.icon, color: "text-[#C2410C]" },
+                      { id: "EXTORTION", labelEn: CATEGORY_VISUALS.EXTORTION.labelEn, labelBn: CATEGORY_VISUALS.EXTORTION.labelBn, icon: CATEGORY_VISUALS.EXTORTION.icon, color: "text-[#B45309]" },
+                      { id: "DRUG_RELATED_CRIME", labelEn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelEn, labelBn: CATEGORY_VISUALS.DRUG_RELATED_CRIME.labelBn, icon: CATEGORY_VISUALS.DRUG_RELATED_CRIME.icon, color: "text-[#1D4ED8]" },
+                      { id: "ROAD_ACCIDENT", labelEn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelEn, labelBn: CATEGORY_VISUALS.ROAD_ACCIDENT.labelBn, icon: CATEGORY_VISUALS.ROAD_ACCIDENT.icon, color: "text-[#047857]" },
+                      { id: "UNLIT_ROAD", labelEn: CATEGORY_VISUALS.UNLIT_ROAD.labelEn, labelBn: CATEGORY_VISUALS.UNLIT_ROAD.labelBn, icon: CATEGORY_VISUALS.UNLIT_ROAD.icon, color: "text-[var(--ink-secondary)]" },
                     ].map((tag) => {
-                      const isSelected = selectedTags.includes(tag.id) || selectedTags.some((t) => normalizeCategoryKey(t) === tag.id);
+                      const isSelected =
+                        selectedTags.includes(tag.id) ||
+                        selectedTags.some((t) => normalizeCategoryKey(t) === tag.id);
                       const Icon = tag.icon;
                       return (
                         <button
                           key={tag.id}
                           type="button"
                           onClick={() => handleToggleTag(tag.id)}
-                          className={`text-xs px-3 py-2 rounded-xl font-bold border flex items-center gap-2 transition-all select-none cursor-pointer ${
+                          className={`text-xs px-3.5 py-2 min-h-[38px] rounded-full font-semibold inline-flex items-center gap-2 transition-colors select-none cursor-pointer ${
+                            isBn ? "leading-[1.5]" : "leading-normal"
+                          } ${
                             isSelected
-                              ? "bg-slate-900 text-white border-slate-900 shadow-xs scale-[1.02]"
-                              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
+                              ? "bg-[#09090B] text-white"
+                              : "bg-white text-[var(--ink-primary)] ring-1 ring-black/[0.06] hover:bg-[var(--surface-hover)]"
                           }`}
                         >
-                          <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-white" : tag.color}`} />
+                          <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-white" : tag.color}`} />
                           <span>{isBn ? tag.labelBn : tag.labelEn}</span>
                         </button>
                       );
                     })}
                   </div>
-                </div>
+                </section>
 
                 {/* Step 2: Severity Level */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
+                <section className="p-5 sm:p-6 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                        isBn ? "leading-[1.5]" : ""
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#09090B] text-white inline-flex items-center justify-center text-[10px] font-mono font-bold">
                         2
                       </span>
                       <span>{isBn ? "ঝুঁকির তীব্রতা" : "Severity Level"}</span>
                     </label>
-                    <span className="text-[11px] font-bold text-slate-500">
-                      {selectedCategoryDef.expiryHintEn}
+                    <span className="text-xs font-medium text-[var(--ink-muted)] font-mono tabular-nums">
+                      {isBn ? selectedCategoryDef.expiryHintBn : selectedCategoryDef.expiryHintEn}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {[
                       {
                         id: "LOW" as IncidentSeverity,
@@ -1170,8 +1176,8 @@ export default function ReportPage() {
                         labelBn: "সাধারণ সতর্কতা",
                         subEn: "Minor disturbance",
                         subBn: "ছোটখাটো সমস্যা",
-                        activeClass: "bg-emerald-50 border-emerald-300 text-emerald-900 ring-2 ring-emerald-500/20",
-                        dotClass: "bg-emerald-500",
+                        activeClass: "bg-[#ECFDF5] ring-2 ring-[#047857] text-[#065F46]",
+                        dotClass: "bg-[#047857]",
                       },
                       {
                         id: "MEDIUM" as IncidentSeverity,
@@ -1179,8 +1185,8 @@ export default function ReportPage() {
                         labelBn: "মধ্যম সতর্কতা",
                         subEn: "Escalating risk",
                         subBn: "ক্রমবর্ধমান ঝুঁকি",
-                        activeClass: "bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-500/20",
-                        dotClass: "bg-amber-500",
+                        activeClass: "bg-[#FFF7ED] ring-2 ring-[#C2410C] text-[#9A3412]",
+                        dotClass: "bg-[#C2410C]",
                       },
                       {
                         id: "HIGH" as IncidentSeverity,
@@ -1188,8 +1194,8 @@ export default function ReportPage() {
                         labelBn: "উচ্চ ঝুঁকি",
                         subEn: "Immediate threat",
                         subBn: "সরাসরি বিপদ",
-                        activeClass: "bg-red-50 border-red-300 text-red-900 ring-2 ring-red-500/20",
-                        dotClass: "bg-red-600",
+                        activeClass: "bg-[#FEF2F2] ring-2 ring-[#C81E1E] text-[#991B1B]",
+                        dotClass: "bg-[#C81E1E]",
                       },
                     ].map((sev) => {
                       const isSelected = severity === sev.id;
@@ -1198,40 +1204,51 @@ export default function ReportPage() {
                           key={sev.id}
                           type="button"
                           onClick={() => setSeverity(sev.id)}
-                          className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                          className={`p-3 min-h-[56px] rounded-2xl text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-1 ${
                             isSelected
-                              ? sev.activeClass + " shadow-2xs font-bold"
-                              : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
+                              ? sev.activeClass + " font-semibold"
+                              : "bg-[var(--surface-recessed)] hover:bg-[#E4DFD5] text-[var(--ink-primary)]"
                           }`}
                         >
                           <div className="flex items-center gap-1.5">
-                            <span className={`w-2 h-2 rounded-full ${sev.dotClass}`} />
-                            <span className="text-xs font-bold">{isBn ? sev.labelBn : sev.labelEn}</span>
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${sev.dotClass}`} />
+                            <span className={`text-xs font-semibold ${isBn ? "leading-[1.5]" : ""}`}>
+                              {isBn ? sev.labelBn : sev.labelEn}
+                            </span>
                           </div>
-                          <span className="text-[10px] text-slate-500 font-normal">{isBn ? sev.subBn : sev.subEn}</span>
+                          <span className={`text-[11px] text-[var(--ink-secondary)] font-normal ${isBn ? "leading-[1.5]" : ""}`}>
+                            {isBn ? sev.subBn : sev.subEn}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                </div>
+                </section>
 
-                {/* Step 3: Description & Quick Prompts */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
+                {/* Step 3: Description & Quick Contextual Prompts */}
+                <section className="p-5 sm:p-6 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                        isBn ? "leading-[1.5]" : ""
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#09090B] text-white inline-flex items-center justify-center text-[10px] font-mono font-bold">
                         3
                       </span>
                       <span>{isBn ? "ঘটনার বিস্তারিত বিবরণ" : "Incident Details"}</span>
                     </label>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
                       {description.length}/500 {isBn ? "অক্ষর" : "chars"}
                     </span>
                   </div>
 
                   <textarea
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setDescription(next.slice(0, 500));
+                    }}
                     placeholder={
                       isBn
                         ? "ঘটনার পরিস্থিতি, আশপাশের ল্যান্ডমার্ক, সন্দেহভাজনদের সংখ্যা বা নিরাপদ বিকল্প পথ উল্লেখ করুন..."
@@ -1239,46 +1256,28 @@ export default function ReportPage() {
                     }
                     rows={4}
                     maxLength={500}
-                    className="w-full p-3.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all resize-none text-slate-900 placeholder:text-slate-400"
+                    className={`w-full p-3.5 text-xs sm:text-sm bg-[var(--surface-recessed)] border-0 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#09090B] transition-colors resize-none text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] ${
+                      isBn ? "leading-[1.6]" : "leading-relaxed"
+                    }`}
                   />
-
-                  {/* 1-Click Context Suggestions */}
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
-                      <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{isBn ? "দ্রুত বিবরণ যুক্ত করুন:" : "Quick contextual prompts:"}</span>
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {QUICK_PROMPTS.map((prompt, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() =>
-                            setDescription((prev) => {
-                              const snippet = isBn ? prompt.bn : prompt.en;
-                              const next = prev ? `${prev}. ${snippet}` : snippet;
-                              return next.slice(0, 500);
-                            })
-                          }
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200/80 transition-colors cursor-pointer text-left"
-                        >
-                          + {isBn ? prompt.bn : prompt.en}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                </section>
 
                 {/* Step 4: Photo Evidence Upload */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
+                <section className="p-5 sm:p-6 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                        isBn ? "leading-[1.5]" : ""
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#09090B] text-white inline-flex items-center justify-center text-[10px] font-mono font-bold">
                         4
                       </span>
-                      <span>{isBn ? "ছবি / প্রমাণের প্রমাণক (ঐচ্ছিক)" : "Photo Evidence (Optional)"}</span>
+                      <span>
+                        {isBn ? "ছবি / প্রমাণের প্রমাণক (ঐচ্ছিক)" : "Photo Evidence (Optional)"}
+                      </span>
                     </label>
-                    <span className="text-[11px] text-slate-400 font-medium">
+                    <span className="text-xs text-[var(--ink-muted)] font-medium">
                       {isBn ? "সর্বোচ্চ ৫ মেগাবাইট" : "Max 5MB"}
                     </span>
                   </div>
@@ -1289,10 +1288,10 @@ export default function ReportPage() {
                       onDragEnter={handleDragEnter}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
-                      className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center gap-2 text-center transition-all cursor-pointer group ${
+                      className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer group ${
                         isDragging
-                          ? "border-blue-500 bg-blue-50/70 ring-4 ring-blue-500/10 scale-[1.01]"
-                          : "border-slate-200 hover:border-blue-400 hover:bg-blue-50/30"
+                          ? "border-[#1D4ED8] bg-[#EFF6FF] ring-2 ring-[#1D4ED8]/20"
+                          : "border-[var(--hairline)] bg-[var(--surface-recessed)]/70 hover:border-[#1D4ED8] hover:bg-[#EFF6FF]/40"
                       }`}
                     >
                       <input
@@ -1305,18 +1304,20 @@ export default function ReportPage() {
                       <div
                         className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                           isDragging
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 group-hover:bg-blue-100 text-slate-500 group-hover:text-blue-600"
+                            ? "bg-[#1D4ED8] text-white"
+                            : "bg-white text-[var(--ink-secondary)] group-hover:text-[#1D4ED8] ring-1 ring-black/[0.06]"
                         }`}
                       >
-                        <Upload className="w-5 h-5" />
+                        <Upload className="w-4 h-4" strokeWidth={1.75} />
                       </div>
-                      <div>
+                      <div className="space-y-0.5">
                         <span
-                          className={`text-xs font-bold transition-colors ${
+                          className={`text-xs font-semibold block transition-colors ${
+                            isBn ? "leading-[1.55]" : ""
+                          } ${
                             isDragging
-                              ? "text-blue-700"
-                              : "text-slate-800 group-hover:text-blue-600"
+                              ? "text-[#1D4ED8]"
+                              : "text-[var(--ink-primary)] group-hover:text-[#1D4ED8]"
                           }`}
                         >
                           {isDragging
@@ -1327,12 +1328,16 @@ export default function ReportPage() {
                               ? "ছবি আপলোড করতে ক্লিক করুন বা টেনে আনুন"
                               : "Click or drag photo here to attach"}
                         </span>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[var(--ink-muted)]">
                           JPEG, PNG, WebP (Max 5MB)
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md mt-1">
-                        <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                      <div
+                        className={`inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] bg-white ring-1 ring-black/[0.06] px-2.5 py-1 rounded-full mt-1 ${
+                          isBn ? "leading-[1.5]" : ""
+                        }`}
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" strokeWidth={1.75} />
                         <span>
                           {isBn
                             ? "স্বয়ংক্রিয় চেহারা ও নম্বরপ্লেট ব্লার সক্রিয়"
@@ -1341,8 +1346,8 @@ export default function ReportPage() {
                       </div>
                     </label>
                   ) : (
-                    <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50/80 p-3 flex items-center gap-3.5">
-                      <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-200 bg-slate-100">
+                    <div className="relative rounded-2xl bg-[var(--surface-recessed)] p-3.5 flex items-center gap-3.5">
+                      <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 ring-1 ring-black/[0.08] bg-white">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={filePreview}
@@ -1351,14 +1356,18 @@ export default function ReportPage() {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="text-xs font-bold text-slate-800 truncate block">
+                        <span className="text-xs font-semibold text-[var(--ink-primary)] truncate block">
                           {file?.name}
                         </span>
-                        <span className="text-[11px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-[var(--ink-muted)] font-mono tabular-nums">
                           {file ? (file.size / 1024 / 1024).toFixed(2) : 0} MB
                         </span>
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 mt-0.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <div
+                          className={`flex items-center gap-1.5 text-[11px] font-semibold text-[#065F46] mt-0.5 ${
+                            isBn ? "leading-[1.5]" : ""
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" strokeWidth={1.75} />
                           <span>
                             {isBn
                               ? "প্রমাণের জন্য প্রস্তুত (ব্লারিং সক্রিয়)"
@@ -1370,7 +1379,7 @@ export default function ReportPage() {
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer"
+                          className="min-h-[34px] py-1.5 px-3 rounded-full bg-white hover:bg-[var(--surface-hover)] text-[var(--ink-primary)] ring-1 ring-black/[0.08] text-xs font-semibold transition-colors cursor-pointer"
                           title={isBn ? "ছবি পরিবর্তন করুন" : "Change photo"}
                         >
                           {isBn ? "পরিবর্তন" : "Change"}
@@ -1378,10 +1387,10 @@ export default function ReportPage() {
                         <button
                           type="button"
                           onClick={handleRemoveFile}
-                          className="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-600 border border-slate-200 transition-colors shrink-0 cursor-pointer"
+                          className="min-h-[34px] w-[34px] rounded-full bg-white hover:bg-[#FEF2F2] text-[var(--ink-secondary)] hover:text-[#C81E1E] ring-1 ring-black/[0.08] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                           title={isBn ? "ছবি মুছে ফেলুন" : "Remove photo"}
                         >
-                          <XCircle className="w-5 h-5" />
+                          <XCircle className="w-4 h-4" strokeWidth={1.75} />
                         </button>
                       </div>
                       <input
@@ -1393,180 +1402,216 @@ export default function ReportPage() {
                       />
                     </div>
                   )}
-                </div>
+                </section>
               </div>
 
-              {/* Right Column: Interactive Location Map & GPS Verification Radar (5 cols) */}
-              <div className="lg:col-span-5 space-y-6">
-                {/* Step 5: Location Map & Coordinates */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
-                        5
-                      </span>
-                      <span>{isBn ? "ঘটনাস্থল ও জিপিএস রাডার" : "Incident Location & GPS"}</span>
-                    </label>
-                  </div>
+              {/* Right Column: Step 5 Location + Schedule + Submit CTA (5 cols) */}
+              <div className="lg:col-span-5 space-y-5">
+                {/* Consolidated Right Sheet (overflow-visible so LocationSearchBar suggestions never clip) */}
+                <div className="bg-white rounded-2xl ring-1 ring-black/[0.06] divide-y divide-[var(--hairline)] overflow-visible">
+                  {/* Step 5: Location Map & Coordinates */}
+                  <section className="p-5 space-y-3.5 overflow-visible">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                          isBn ? "leading-[1.5]" : ""
+                        }`}
+                      >
+                        <span className="w-5 h-5 rounded-full bg-[#09090B] text-white inline-flex items-center justify-center text-[10px] font-mono font-bold">
+                          5
+                        </span>
+                        <span>{isBn ? "ঘটনাস্থল ও জিপিএস রাডার" : "Incident Location & GPS"}</span>
+                      </label>
+                    </div>
 
-                  {/* Fast Geocoding Location Search */}
-                  <LocationSearchBar
-                    onSelectLocation={(loc: GeocodedLocation) => {
-                      syncCoordinates(loc.lat, loc.lng);
-                    }}
-                  />
+                    {/* Fast Geocoding Location Search (z-20 floats cleanly over z-0 map) */}
+                    <div className="relative z-20">
+                      <LocationSearchBar
+                        onSelectLocation={(loc: GeocodedLocation) => {
+                          syncCoordinates(loc.lat, loc.lng);
+                        }}
+                      />
+                    </div>
 
-                  <ReportPinMap
-                    incidentLat={latitude}
-                    incidentLng={longitude}
-                    deviceLat={hardwareGps?.lat}
-                    deviceLng={hardwareGps?.lng}
-                    proximityDistance={gpsEvaluation.isEligibleHardwareGps ? gpsEvaluation.distanceMeters : null}
-                    proximityRadius={MAX_GPS_PROXIMITY_METERS}
-                    onLocationChange={handleMapLocationChange}
-                    onSnapToDevice={handleSnapToDeviceGps}
-                    onLocateMe={handleLocateCurrentPosition}
-                    isLocating={isLocating}
-                    severity={severity}
-                    language={language}
-                  />
+                    {/* Borderless Map Container (isolated stacking context) */}
+                    <div className="relative isolate z-0 rounded-2xl overflow-hidden">
+                      <ReportPinMap
+                        incidentLat={latitude}
+                        incidentLng={longitude}
+                        deviceLat={hardwareGps?.lat}
+                        deviceLng={hardwareGps?.lng}
+                        proximityDistance={
+                          gpsEvaluation.isEligibleHardwareGps
+                            ? gpsEvaluation.distanceMeters
+                            : null
+                        }
+                        proximityRadius={MAX_GPS_PROXIMITY_METERS}
+                        onLocationChange={handleMapLocationChange}
+                        onSnapToDevice={handleSnapToDeviceGps}
+                        onLocateMe={handleLocateCurrentPosition}
+                        isLocating={isLocating}
+                        severity={severity}
+                        language={language}
+                      />
+                    </div>
 
-                  {/* Location Guidance & Telemetry Status Indicator */}
-                  {gpsEvaluation.isVerified ? (
-                    <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-emerald-900 text-xs transition-colors">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span className="font-semibold">
-                          {isBn ? "হার্ডওয়্যার জিপিএস যাচাইকৃত" : "Hardware GPS Verified"}
+                    {/* GPS Verification Status Indicator */}
+                    {gpsEvaluation.isVerified ? (
+                      <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#ECFDF5] ring-1 ring-[#A7F3D0] text-[#065F46] text-xs">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-[#047857] shrink-0" strokeWidth={1.75} />
+                          <span className={`font-semibold ${isBn ? "leading-[1.5]" : ""}`}>
+                            {isBn ? "হার্ডওয়্যার জিপিএস যাচাইকৃত" : "Hardware GPS Verified"}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white text-[#065F46] ring-1 ring-[#A7F3D0] shrink-0">
+                          {isBn ? "যাচাইকৃত" : "Verified"}
                         </span>
                       </div>
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                        {isBn ? "যাচাইকৃত" : "Verified"}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-xs text-slate-500 px-1 py-0.5">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>
-                        {isBn
-                          ? "ম্যাপের মাধ্যমে কাস্টম অবস্থান পিন করুন — ম্যাপে ক্লিক করুন"
-                          : "Pin custom location through map — click anywhere on the map"}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Optional Geolocation Error Alert if GPS permission was denied or failed */}
-                  {locationNotice && (
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2 animate-in fade-in-50 duration-150">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>{locationNotice}</span>
+                    ) : (
+                      <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)] px-1 py-0.5">
+                        <MapPin className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" strokeWidth={1.75} />
+                        <span className={isBn ? "leading-[1.55]" : ""}>
+                          {isBn
+                            ? "ম্যাপের মাধ্যমে কাস্টম অবস্থান পিন করুন — ম্যাপে ক্লিক করুন"
+                            : "Pin custom location through map — click anywhere on the map"}
+                        </span>
                       </div>
+                    )}
+
+                    {/* Optional Geolocation Notice */}
+                    {locationNotice && (
+                      <div className="p-3 rounded-2xl bg-[#FFFBEB] ring-1 ring-[#FDE68A] text-[#92400E] text-xs flex items-center justify-between gap-2 animate-in fade-in-50 duration-150">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle className="w-3.5 h-3.5 text-[#B45309] shrink-0" strokeWidth={1.75} />
+                          <span className={isBn ? "leading-[1.55]" : ""}>{locationNotice}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setLocationNotice(null)}
+                          className="p-1 rounded-full hover:bg-[#FEF3C7] text-[#92400E] cursor-pointer shrink-0"
+                        >
+                          <XCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Manual Coordinates Wells */}
+                    <div className="grid grid-cols-2 gap-2.5 text-xs">
+                      <div className="p-3 rounded-2xl bg-[var(--surface-recessed)] space-y-1">
+                        <span
+                          className={`text-[11px] text-[var(--ink-secondary)] font-semibold block uppercase ${
+                            isBn ? "leading-[1.45]" : ""
+                          }`}
+                        >
+                          {isBn ? "অক্ষাংশ (Lat)" : "Latitude"}
+                        </span>
+                        <input
+                          type="number"
+                          step="any"
+                          value={latInput}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setLatInput(raw);
+                            const parsed = parseFloat(raw);
+                            if (Number.isFinite(parsed)) {
+                              setLatitude(parsed);
+                            }
+                          }}
+                          className="w-full bg-transparent font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-xs focus:outline-none"
+                        />
+                      </div>
+                      <div className="p-3 rounded-2xl bg-[var(--surface-recessed)] space-y-1">
+                        <span
+                          className={`text-[11px] text-[var(--ink-secondary)] font-semibold block uppercase ${
+                            isBn ? "leading-[1.45]" : ""
+                          }`}
+                        >
+                          {isBn ? "দ্রাঘিমাংশ (Lng)" : "Longitude"}
+                        </span>
+                        <input
+                          type="number"
+                          step="any"
+                          value={lngInput}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setLngInput(raw);
+                            const parsed = parseFloat(raw);
+                            if (Number.isFinite(parsed)) {
+                              setLongitude(parsed);
+                            }
+                          }}
+                          className="w-full bg-transparent font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-xs focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Danger Schedule & Active Hours */}
+                  <section className="p-5 space-y-3.5">
+                    <label
+                      className={`text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] flex items-center gap-2 ${
+                        isBn ? "leading-[1.5]" : ""
+                      }`}
+                    >
+                      <Clock className="w-4 h-4 text-[#1D4ED8]" strokeWidth={1.75} />
+                      <span>
+                        {isBn ? "বিপদের সময়সূচী ও প্রদর্শন সময়সীমা" : "Hazard Schedule & Active Hours"}
+                      </span>
+                    </label>
+
+                    {/* Pill Track: All Day vs Specific Time Window */}
+                    <div className="grid grid-cols-2 gap-1.5 bg-[var(--surface-recessed)] p-1.5 rounded-full">
                       <button
                         type="button"
-                        onClick={() => setLocationNotice(null)}
-                        className="p-1 rounded-lg hover:bg-amber-100 text-amber-700 cursor-pointer"
+                        onClick={() => setIsTimeBounded(false)}
+                        className={`min-h-[36px] py-1.5 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                          isBn ? "leading-[1.5]" : ""
+                        } ${
+                          !isTimeBounded
+                            ? "bg-[#09090B] text-white"
+                            : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        }`}
                       >
-                        <XCircle className="w-3.5 h-3.5" />
+                        {isBn ? "সারাদিন (২৪ ঘণ্টা)" : "All Day (24 Hours)"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsTimeBounded(true)}
+                        className={`min-h-[36px] py-1.5 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                          isBn ? "leading-[1.5]" : ""
+                        } ${
+                          isTimeBounded
+                            ? "bg-[#09090B] text-white"
+                            : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        }`}
+                      >
+                        {isBn ? "নির্দিষ্ট সময়সীমা" : "Specific Time Window"}
                       </button>
                     </div>
-                  )}
 
-                  {/* Manual Coordinates Readout */}
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <span className="text-[10px] text-slate-500 font-semibold block uppercase">
-                        {isBn ? "অক্ষাংশ (Lat)" : "Latitude"}
-                      </span>
-                      <input
-                        type="number"
-                        step="any"
-                        value={latInput}
-                        onChange={(e) => {
-                          const raw = e.target.value;
-                          setLatInput(raw);
-                          const parsed = parseFloat(raw);
-                          if (Number.isFinite(parsed)) {
-                            setLatitude(parsed);
-                          }
-                        }}
-                        className="w-full bg-transparent font-mono font-bold text-slate-900 text-xs focus:outline-none"
-                      />
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <span className="text-[10px] text-slate-500 font-semibold block uppercase">
-                        {isBn ? "দ্রাঘিমাংশ (Lng)" : "Longitude"}
-                      </span>
-                      <input
-                        type="number"
-                        step="any"
-                        value={lngInput}
-                        onChange={(e) => {
-                          const raw = e.target.value;
-                          setLngInput(raw);
-                          const parsed = parseFloat(raw);
-                          if (Number.isFinite(parsed)) {
-                            setLongitude(parsed);
-                          }
-                        }}
-                        className="w-full bg-transparent font-mono font-bold text-slate-900 text-xs focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Danger Schedule & Active Hours Section */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-indigo-600" />
-                      <span>{isBn ? "বিপদের সময়সূচী ও প্রদর্শন সময়সীমা" : "Hazard Schedule & Active Hours"}</span>
-                    </label>
-                  </div>
-
-                  {/* Mode Selector: 24h All Day vs Specific Time Window */}
-                  <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-                    <button
-                      type="button"
-                      onClick={() => setIsTimeBounded(false)}
-                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        !isTimeBounded
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {isBn ? "সারাদিন (২৪ ঘণ্টা)" : "All Day (24 Hours)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsTimeBounded(true)}
-                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        isTimeBounded
-                          ? "bg-white text-indigo-700 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {isBn ? "নির্দিষ্ট সময়সীমা" : "Specific Time Window"}
-                    </button>
-                  </div>
-
-                  {!isTimeBounded ? (
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      {isBn
-                        ? "বিপদ পিনটি সবসময় ম্যাপে সক্রিয় থাকবে এবং ২৪ ঘণ্টা সার্বক্ষণিক দৃশ্যমান হবে।"
-                        : "Continuous danger alert: The pin will remain actively visible on the map 24/7 until expiration."}
-                    </p>
-                  ) : (
-                    <div className="space-y-3.5 pt-1">
-                      {/* AM/PM Time Pickers */}
-                      <div className="space-y-2.5">
+                    {!isTimeBounded ? (
+                      <p
+                        className={`text-xs text-[var(--ink-secondary)] ${
+                          isBn ? "leading-[1.6]" : "leading-relaxed"
+                        }`}
+                      >
+                        {isBn
+                          ? "বিপদ পিনটি সবসময় ম্যাপে সক্রিয় থাকবে এবং ২৪ ঘণ্টা সার্বক্ষণিক দৃশ্যমান হবে।"
+                          : "Continuous danger alert: The pin will remain actively visible on the map 24/7 until expiration."}
+                      </p>
+                    ) : (
+                      <div className="space-y-3 pt-0.5">
                         {/* Start Time Row */}
-                        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                          <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                        <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[var(--surface-recessed)]">
+                          <label
+                            className={`text-xs font-semibold text-[var(--ink-primary)] ${
+                              isBn ? "leading-[1.5]" : ""
+                            }`}
+                          >
                             {isBn ? "শুরুর সময় (Start Time)" : "Start Time"}
                           </label>
                           <div className="flex items-center gap-1.5">
-                            {/* Hour Input (Type any hour 01-12) */}
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1576,11 +1621,10 @@ export default function ReportPage() {
                               onChange={(e) => handleHourInput(e, setStartHour, setStartHourStr)}
                               onBlur={() => handleHourBlur(startHourStr, setStartHour, setStartHourStr)}
                               onKeyDown={(e) => handleHourKeyDown(e, startHour, setStartHour, setStartHourStr)}
-                              className="w-12 h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 text-center focus:outline-indigo-500 focus:border-indigo-500 shadow-2xs"
+                              className="w-11 h-9 px-1.5 rounded-full bg-white ring-1 ring-black/[0.08] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-center focus:outline-none focus:ring-2 focus:ring-[#09090B]"
                               title={isBn ? "ঘণ্টা টাইপ করুন (০১–১২)" : "Type hour (01–12)"}
                             />
-                            <span className="font-bold text-slate-400">:</span>
-                            {/* Minute Input (Type any minute 00-59) */}
+                            <span className="font-mono font-bold text-[var(--ink-muted)]">:</span>
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1590,18 +1634,17 @@ export default function ReportPage() {
                               onChange={(e) => handleMinuteInput(e, setStartMinute, setStartMinuteStr)}
                               onBlur={() => handleMinuteBlur(startMinuteStr, setStartMinute, setStartMinuteStr)}
                               onKeyDown={(e) => handleMinuteKeyDown(e, startMinute, setStartMinute, setStartMinuteStr)}
-                              className="w-12 h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 text-center focus:outline-indigo-500 focus:border-indigo-500 shadow-2xs"
+                              className="w-11 h-9 px-1.5 rounded-full bg-white ring-1 ring-black/[0.08] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-center focus:outline-none focus:ring-2 focus:ring-[#09090B]"
                               title={isBn ? "যেকোনো মিনিট টাইপ করুন (০০–৫৯)" : "Type any minute (00–59)"}
                             />
-                            {/* AM/PM Segmented Toggle */}
-                            <div className="flex rounded-lg p-0.5 bg-slate-200/80 text-[11px] font-bold">
+                            <div className="flex rounded-full p-0.5 bg-white ring-1 ring-black/[0.06] text-[11px] font-semibold">
                               <button
                                 type="button"
                                 onClick={() => setStartMeridiem("AM")}
-                                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                                   startMeridiem === "AM"
-                                    ? "bg-white text-indigo-700 shadow-2xs font-black"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-[#09090B] text-white"
+                                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                                 }`}
                               >
                                 AM
@@ -1609,10 +1652,10 @@ export default function ReportPage() {
                               <button
                                 type="button"
                                 onClick={() => setStartMeridiem("PM")}
-                                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                                   startMeridiem === "PM"
-                                    ? "bg-white text-indigo-700 shadow-2xs font-black"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-[#09090B] text-white"
+                                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                                 }`}
                               >
                                 PM
@@ -1622,12 +1665,15 @@ export default function ReportPage() {
                         </div>
 
                         {/* End Time Row */}
-                        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                          <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                        <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[var(--surface-recessed)]">
+                          <label
+                            className={`text-xs font-semibold text-[var(--ink-primary)] ${
+                              isBn ? "leading-[1.5]" : ""
+                            }`}
+                          >
                             {isBn ? "শেষের সময় (End Time)" : "End Time"}
                           </label>
                           <div className="flex items-center gap-1.5">
-                            {/* Hour Input (Type any hour 01-12) */}
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1637,11 +1683,10 @@ export default function ReportPage() {
                               onChange={(e) => handleHourInput(e, setEndHour, setEndHourStr)}
                               onBlur={() => handleHourBlur(endHourStr, setEndHour, setEndHourStr)}
                               onKeyDown={(e) => handleHourKeyDown(e, endHour, setEndHour, setEndHourStr)}
-                              className="w-12 h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 text-center focus:outline-indigo-500 focus:border-indigo-500 shadow-2xs"
+                              className="w-11 h-9 px-1.5 rounded-full bg-white ring-1 ring-black/[0.08] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-center focus:outline-none focus:ring-2 focus:ring-[#09090B]"
                               title={isBn ? "ঘণ্টা টাইপ করুন (০১–১২)" : "Type hour (01–12)"}
                             />
-                            <span className="font-bold text-slate-400">:</span>
-                            {/* Minute Input (Type any minute 00-59) */}
+                            <span className="font-mono font-bold text-[var(--ink-muted)]">:</span>
                             <input
                               type="text"
                               inputMode="numeric"
@@ -1651,18 +1696,17 @@ export default function ReportPage() {
                               onChange={(e) => handleMinuteInput(e, setEndMinute, setEndMinuteStr)}
                               onBlur={() => handleMinuteBlur(endMinuteStr, setEndMinute, setEndMinuteStr)}
                               onKeyDown={(e) => handleMinuteKeyDown(e, endMinute, setEndMinute, setEndMinuteStr)}
-                              className="w-12 h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 text-center focus:outline-indigo-500 focus:border-indigo-500 shadow-2xs"
+                              className="w-11 h-9 px-1.5 rounded-full bg-white ring-1 ring-black/[0.08] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] text-center focus:outline-none focus:ring-2 focus:ring-[#09090B]"
                               title={isBn ? "যেকোনো মিনিট টাইপ করুন (০০–৫৯)" : "Type any minute (00–59)"}
                             />
-                            {/* AM/PM Segmented Toggle */}
-                            <div className="flex rounded-lg p-0.5 bg-slate-200/80 text-[11px] font-bold">
+                            <div className="flex rounded-full p-0.5 bg-white ring-1 ring-black/[0.06] text-[11px] font-semibold">
                               <button
                                 type="button"
                                 onClick={() => setEndMeridiem("AM")}
-                                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                                   endMeridiem === "AM"
-                                    ? "bg-white text-indigo-700 shadow-2xs font-black"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-[#09090B] text-white"
+                                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                                 }`}
                               >
                                 AM
@@ -1670,10 +1714,10 @@ export default function ReportPage() {
                               <button
                                 type="button"
                                 onClick={() => setEndMeridiem("PM")}
-                                className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                                   endMeridiem === "PM"
-                                    ? "bg-white text-indigo-700 shadow-2xs font-black"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-[#09090B] text-white"
+                                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                                 }`}
                               >
                                 PM
@@ -1681,81 +1725,89 @@ export default function ReportPage() {
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Dynamic Real-Time Active Status Badge */}
-                      <div
-                        className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs transition-colors ${
-                          isScheduleCurrentlyActive
-                            ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                            : "bg-slate-50 border-slate-200 text-slate-600"
-                        }`}
-                      >
-                        {isScheduleCurrentlyActive ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        ) : (
-                          <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-                        )}
-                        <div className="leading-snug">
-                          <span className="font-bold block">
-                            {isScheduleCurrentlyActive
-                              ? isBn
-                                ? "🟢 বর্তমান সময়ে ম্যাপে সক্রিয়ভাবে প্রদর্শিত হবে"
-                                : "🟢 Currently Active: Visible on live map right now"
-                              : isBn
-                                ? "⚪ বর্তমান সময়ে ম্যাপ থেকে লুকানো থাকবে"
-                                : "⚪ Currently Inactive: Hidden from map right now"}
-                          </span>
-                          <span className="text-[11px] text-slate-500">
-                            {isBn
-                              ? `বিপদ পিনটি শুধুমাত্র প্রতিদিন ${formatTimeTo12Hour(formattedTimeStart)} থেকে ${formatTimeTo12Hour(formattedTimeEnd)} পর্যন্ত ম্যাপে দৃশ্যমান থাকবে।`
-                              : `Pin will show on map only between ${formatTimeTo12Hour(formattedTimeStart)} and ${formatTimeTo12Hour(formattedTimeEnd)} BST.`}
-                          </span>
+                        {/* Dynamic Real-Time BST Status Strip */}
+                        <div
+                          className={`p-3.5 rounded-2xl ring-1 flex items-start gap-2.5 text-xs ${
+                            isScheduleCurrentlyActive
+                              ? "bg-[#ECFDF5] ring-[#A7F3D0] text-[#065F46]"
+                              : "bg-[var(--surface-recessed)] ring-[var(--hairline)] text-[var(--ink-secondary)]"
+                          }`}
+                        >
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full mt-1 shrink-0 ${
+                              isScheduleCurrentlyActive ? "bg-[#047857]" : "bg-[var(--ink-muted)]"
+                            }`}
+                          />
+                          <div className="space-y-0.5">
+                            <span className={`font-semibold block ${isBn ? "leading-[1.5]" : ""}`}>
+                              {isScheduleCurrentlyActive
+                                ? isBn
+                                  ? "বর্তমান সময়ে ম্যাপে সক্রিয়ভাবে প্রদর্শিত হবে"
+                                  : "Currently Active: Visible on live map right now"
+                                : isBn
+                                  ? "বর্তমান সময়ে ম্যাপ থেকে লুকানো থাকবে"
+                                  : "Currently Inactive: Hidden from map right now"}
+                            </span>
+                            <span className={`text-[11px] block ${isBn ? "leading-[1.55]" : ""}`}>
+                              {isBn
+                                ? `বিপদ পিনটি শুধুমাত্র প্রতিদিন ${formatTimeTo12Hour(formattedTimeStart)} থেকে ${formatTimeTo12Hour(formattedTimeEnd)} পর্যন্ত ম্যাপে দৃশ্যমান থাকবে।`
+                                : `Pin will show on map only between ${formatTimeTo12Hour(formattedTimeStart)} and ${formatTimeTo12Hour(formattedTimeEnd)} BST.`}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </section>
                 </div>
 
-                {/* Citizen Trust & Privacy Policy */}
-                <div className="p-4 rounded-2xl bg-slate-100/80 border border-slate-200 text-xs text-slate-600 space-y-2">
-                  <div className="flex items-center gap-2 text-slate-900 font-bold">
-                    <Shield className="w-4 h-4 text-blue-600" />
-                    <span>{isBn ? "নাগরিক গোপনীয়তা ও ট্রাস্ট স্কোর" : "Citizen Anonymity & Trust"}</span>
+                {/* Citizen Anonymity & Trust Notice */}
+                <div className="p-4 rounded-2xl bg-[var(--surface-recessed)] text-xs text-[var(--ink-secondary)] space-y-1.5">
+                  <div className="flex items-center gap-2 text-[var(--ink-primary)] font-semibold">
+                    <Shield className="w-4 h-4 text-[#1D4ED8]" strokeWidth={1.75} />
+                    <span className={isBn ? "leading-[1.5]" : ""}>
+                      {isBn ? "নাগরিক গোপনীয়তা ও ট্রাস্ট স্কোর" : "Citizen Anonymity & Trust"}
+                    </span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-slate-500">
+                  <p className={`text-[11px] text-[var(--ink-secondary)] ${isBn ? "leading-[1.6]" : "leading-relaxed"}`}>
                     {isBn
                       ? "আপনার রিপোর্টটি বেনামে প্রকাশিত হবে। আপনার ফোন বা ডিভাইসের আইডেন্টিটি ক্রিপ্টোগ্রাফিকভাবে সুরক্ষিত থাকে এবং জনসাধারণের নিকট প্রকাশ করা হয় না।"
                       : "Reports are anonymous by default. Your device UUID is cryptographically signed to maintain community trust without disclosing personal info."}
                   </p>
                 </div>
 
-                {/* Primary Submission Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 disabled:opacity-50 text-white font-black text-sm sm:text-base shadow-md shadow-red-600/30 ring-1 ring-red-400/40 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <RefreshCw className="w-5 h-5 animate-spin" />
-                      <span>
-                        {file
-                          ? isBn
-                            ? "রিপোর্ট ও ছবি প্রমাণ আপলোড হচ্ছে..."
-                            : "Submitting Incident & Photo..."
-                          : isBn
-                            ? "রিপোর্ট প্রকাশ হচ্ছে..."
-                            : "Submitting Incident..."}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Siren className="w-5 h-5" />
-                      <span>{isBn ? "জরুরি বিপদ সংকেত প্রকাশ করুন" : "Publish Incident to Safety Network"}</span>
-                    </>
-                  )}
-                </button>
+                {/* Primary Solid Crimson Submission Pill (Sticky on < md inside <form>, static on md+) */}
+                <div className="sticky bottom-3 z-20 md:static">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={`w-full min-h-[48px] py-3 px-6 rounded-full bg-[#C81E1E] hover:bg-[#991B1B] disabled:opacity-50 text-white font-bold text-sm sm:text-base shadow-floating-day md:shadow-none transition-colors cursor-pointer flex items-center justify-center gap-2 ${
+                      isBn ? "leading-[1.5]" : ""
+                    }`}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <RefreshCw className="w-5 h-5 animate-spin" strokeWidth={1.75} />
+                        <span>
+                          {file
+                            ? isBn
+                              ? "রিপোর্ট ও ছবি প্রমাণ আপলোড হচ্ছে..."
+                              : "Submitting Incident & Photo..."
+                            : isBn
+                              ? "রিপোর্ট প্রকাশ হচ্ছে..."
+                              : "Submitting Incident..."}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Siren className="w-5 h-5" strokeWidth={1.75} />
+                        <span>
+                          {isBn ? "জরুরি বিপদ সংকেত প্রকাশ করুন" : "Publish Incident to Safety Network"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </form>
