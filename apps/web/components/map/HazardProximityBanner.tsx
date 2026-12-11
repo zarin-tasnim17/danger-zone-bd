@@ -64,7 +64,7 @@ export default function HazardProximityBanner({
     <div
       role="alert"
       aria-live="assertive"
-      className={`absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 z-[450] w-[calc(100%-1.5rem)] max-w-lg transition-all duration-300 ease-out pointer-events-auto ${className}`}
+      className={`fixed top-[122px] sm:top-[76px] left-1/2 -translate-x-1/2 z-[450] w-[calc(100%-1.5rem)] max-w-lg transition-all duration-300 ease-out pointer-events-auto ${className}`}
     >
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-950/95 via-rose-950/95 to-red-900/95 border border-red-500/60 shadow-2xl backdrop-blur-md p-3 sm:p-4 text-white">
         {/* Animated warning accent line at top */}

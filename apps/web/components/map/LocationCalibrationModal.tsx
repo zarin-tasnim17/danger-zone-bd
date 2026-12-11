@@ -144,15 +144,15 @@ export default function LocationCalibrationModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="calibration-title"
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[1300] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={closeCalibrationModal}
     >
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-md bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-50 rounded-2xl shadow-floating-day dark:shadow-floating-night ring-1 ring-black/[0.06] dark:ring-white/[0.10] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative px-5 pt-5 pb-3 border-b border-slate-100">
+        <div className="relative px-5 pt-5 pb-3 border-b border-zinc-200/80 dark:border-zinc-800">
           <button
             onClick={closeCalibrationModal}
             className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
@@ -166,10 +166,10 @@ export default function LocationCalibrationModal() {
               <Crosshair className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="calibration-title" className="text-base font-bold text-slate-900 tracking-tight">
+              <h2 id="calibration-title" className="text-base font-bold text-zinc-950 dark:text-zinc-50 tracking-tight leading-normal">
                 {isBn ? "অবস্থান নির্ধারণ করুন" : "Set Your Location"}
               </h2>
-              <p className="text-xs text-slate-500 font-normal mt-0.5">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-normal mt-0.5 leading-normal">
                 {isBn
                   ? "ডেস্কটপে সঠিক সতর্কবার্তা পেতে আপনার এলাকা একবার সংরক্ষণ করুন।"
                   : "Pinpoint your area once for accurate desktop safety alerts."}
@@ -307,7 +307,7 @@ export default function LocationCalibrationModal() {
         </div>
 
         {/* Minimal Footer */}
-        <div className="px-5 py-2.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-5 py-2.5 bg-zinc-50 dark:bg-zinc-800/70 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
           <div className="flex items-center gap-1.5">
             <span
               className={`w-2 h-2 rounded-full ${

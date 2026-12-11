@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Button, Empty, Segmented, Skeleton, Tag } from "antd";
-import { AlertCircle, Loader2, MapPin, PlusCircle, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronLeft,
+  Loader2,
+  MapPin,
+  PlusCircle,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { DangerIncident } from "@repo/shared";
 import { useIncidentStore } from "@/store/useIncidentStore";
 import { useMapStore } from "@/store/useMapStore";
@@ -12,6 +21,7 @@ import { useFilterStore } from "@/store/useFilterStore";
 import { showToast } from "@/store/useToastStore";
 import { getTranslation } from "@/lib/translations";
 import { isIncidentCategoryMatch } from "@/lib/filterUtils";
+import { getSocket } from "@/lib/socket";
 import IncidentFeedItem from "./IncidentFeedItem";
 
 function formatRelativeTime(dateString: string, lang: "en" | "bn"): string {
@@ -22,8 +32,10 @@ function formatRelativeTime(dateString: string, lang: "en" | "bn"): string {
     const diffHour = Math.floor(diffMin / 60);
 
     if (diffMin < 1) return lang === "bn" ? "এইমাত্র" : "Just now";
-    if (diffMin < 60) return lang === "bn" ? `${diffMin} মিনিট আগে` : `${diffMin}m ago`;
-    if (diffHour < 24) return lang === "bn" ? `${diffHour} ঘণ্টা আগে` : `${diffHour}h ago`;
+    if (diffMin < 60)
+      return lang === "bn" ? `${diffMin} মিনিট আগে` : `${diffMin}m ago`;
+    if (diffHour < 24)
+      return lang === "bn" ? `${diffHour} ঘণ্টা আগে` : `${diffHour}h ago`;
     const days = Math.floor(diffHour / 24);
     return lang === "bn" ? `${days} দিন আগে` : `${days}d ago`;
   } catch {
@@ -31,27 +43,64 @@ function formatRelativeTime(dateString: string, lang: "en" | "bn"): string {
   }
 }
 
-export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: () => void }) {
+export default function IncidentFeed({
+  onIncidentSelect,
+  onCollapse,
+  hideTitle = false,
+}: {
+  onIncidentSelect?: () => void;
+  onCollapse?: () => void;
+  hideTitle?: boolean;
+}) {
   const { language } = useLanguageStore();
   const incidents = useIncidentStore((state) => state.incidents);
   const isLoading = useIncidentStore((state) => state.isLoading);
   const isUpdatingBounds = useIncidentStore((state) => state.isUpdatingBounds);
   const error = useIncidentStore((state) => state.error);
   const activeBounds = useIncidentStore((state) => state.activeBounds);
-  const fetchIncidentsInBounds = useIncidentStore((state) => state.fetchIncidentsInBounds);
+  const fetchIncidentsInBounds = useIncidentStore(
+    (state) => state.fetchIncidentsInBounds
+  );
   const voteIncident = useIncidentStore((state) => state.voteIncident);
   const addContextUpdate = useIncidentStore((state) => state.addContextUpdate);
-  const { selectedSeverity, selectedCategories, searchQuery, resetFilters } = useFilterStore();
+  const {
+    selectedSeverity,
+    selectedCategories,
+    searchQuery,
+    setSearchQuery,
+    resetFilters,
+  } = useFilterStore();
   const flyTo = useMapStore((state) => state.flyTo);
   const t = getTranslation(language);
   const isBn = language === "bn";
   const currentLang = (language === "bn" ? "bn" : "en") as "en" | "bn";
 
-  const [activeCommentIncidentId, setActiveCommentIncidentId] = useState<string | null>(null);
+  const [activeCommentIncidentId, setActiveCommentIncidentId] = useState<
+    string | null
+  >(null);
   const [commentText, setCommentText] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
-  const [feedTab, setFeedTab] = useState<"all" | "critical" | "verified">("all");
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(
+    null
+  );
+  const [feedTab, setFeedTab] = useState<"all" | "critical" | "verified">(
+    "all"
+  );
+  const [isSocketConnected, setIsSocketConnected] = useState(false);
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+    setIsSocketConnected(socket.connected);
+    const onConnect = () => setIsSocketConnected(true);
+    const onDisconnect = () => setIsSocketConnected(false);
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     return incidents
@@ -60,7 +109,8 @@ export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: 
 
         if (feedTab === "critical") {
           const isCrit =
-            item.severity.toUpperCase() === "HIGH" || item.severity.toLowerCase() === "critical";
+            item.severity.toUpperCase() === "HIGH" ||
+            item.severity.toLowerCase() === "critical";
           if (!isCrit) return false;
         } else if (feedTab === "verified") {
           if (!item.sourceUrl) return false;
@@ -82,12 +132,16 @@ export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: 
             (item.titleBn && item.titleBn.toLowerCase().includes(q));
           const matchesLoc =
             item.locationName.toLowerCase().includes(q) ||
-            (item.locationNameBn && item.locationNameBn.toLowerCase().includes(q));
+            (item.locationNameBn &&
+              item.locationNameBn.toLowerCase().includes(q));
           if (!matchesTitle && !matchesLoc) return false;
         }
         return true;
       })
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
   }, [incidents, feedTab, selectedSeverity, selectedCategories, searchQuery]);
 
   const hasActiveFilters =
@@ -105,11 +159,15 @@ export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: 
   };
 
   const handleVote = (incidentId: string, voteType: 1 | -1) => {
-    voteIncident(incidentId, voteType).catch((err) => showToast(err.message, "error"));
+    voteIncident(incidentId, voteType).catch((err) =>
+      showToast(err.message, "error")
+    );
   };
 
   const handleToggleComment = (incidentId: string) => {
-    setActiveCommentIncidentId((prev) => (prev === incidentId ? null : incidentId));
+    setActiveCommentIncidentId((prev) =>
+      prev === incidentId ? null : incidentId
+    );
   };
 
   const handlePostUpdate = async (incidentId: string) => {
@@ -127,163 +185,226 @@ export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: 
   };
 
   return (
-    <aside className="w-full bg-white text-[#0F172A] flex flex-col h-full min-h-0 select-text border-r border-[#E2E8F0]">
-      {/* Feed Header */}
-      <div className="p-3.5 border-b border-[#E2E8F0] bg-white shrink-0 space-y-3">
+    <aside
+      data-lang={isBn ? "bn" : "en"}
+      className="w-full bg-[var(--surface-elevated)] text-[var(--ink-primary)] flex flex-col h-full min-h-0 select-text"
+    >
+      {/* Borderless Drawer Header */}
+      <div className="px-4 pt-3.5 pb-3 border-b border-[var(--hairline-map)] shrink-0 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="font-semibold text-sm text-[#0F172A] leading-tight truncate">
-              {isBn ? "সরাসরি বিপদ সংকেত" : "Live Threat Feed"}
-            </h2>
-            <p className="text-xs text-[#475569] truncate">
-              {isBn ? "মানচিত্রের দৃশ্যমান এলাকার রিপোর্ট" : "Reports in current map view"}
+            {!hideTitle && (
+              <h2 className="font-semibold text-sm text-[var(--ink-primary)] leading-normal truncate">
+                {isBn ? "সরাসরি বিপদ সংকেত" : "Live Threat Feed"}
+              </h2>
+            )}
+            <p className="text-xs text-[var(--ink-secondary)] truncate leading-normal">
+              {isBn
+                ? "মানচিত্রের দৃশ্যমান এলাকার রিপোর্ট"
+                : "Reports in current map view"}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             {isUpdatingBounds && (
-              <Tag className="!m-0 !inline-flex !items-center !gap-1 !bg-[#F8FAFC] !border-[#E2E8F0] !text-[#334155]">
-                <Loader2 className="w-3 h-3 animate-spin text-[#1D4ED8]" strokeWidth={1.5} />
-                <span className="hidden sm:inline text-xs">
-                  {isBn ? "সিঙ্ক হচ্ছে" : "Syncing"}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[11px] font-medium text-[var(--ink-secondary)]">
+                <Loader2
+                  className="w-3 h-3 animate-spin text-[#1D4ED8] dark:text-blue-400"
+                  strokeWidth={1.75}
+                />
+                <span className="hidden sm:inline">
+                  {isBn ? "সিঙ্ক" : "Sync"}
                 </span>
-              </Tag>
+              </span>
             )}
-            <Tag
-              className="!m-0 !bg-[#F1F5F9] !border-[#E2E8F0] !text-[#0F172A] !font-semibold tabular-nums"
-              style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
-            >
+
+            <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[var(--ink-primary)] font-mono tabular-nums text-xs font-semibold">
               {filtered.length} {isBn ? "টি" : "reports"}
-            </Tag>
+            </span>
+
+            {onCollapse && (
+              <button
+                type="button"
+                onClick={onCollapse}
+                title={isBn ? "প্যানেল লুকান" : "Collapse threat drawer"}
+                aria-label={isBn ? "প্যানেল লুকান" : "Collapse threat drawer"}
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Quick 3-Tab Filter (fits cleanly in 360px sidebar & 390px drawer) */}
-        <Segmented
-          block
-          value={feedTab}
-          onChange={(val) => setFeedTab(val as "all" | "critical" | "verified")}
-          options={[
-            {
-              value: "all",
-              label: <span className="text-xs font-medium">{isBn ? "সকল" : "All"}</span>,
-            },
-            {
-              value: "critical",
-              label: <span className="text-xs font-medium">{isBn ? "উচ্চ ঝুঁকি" : "Critical"}</span>,
-            },
-            {
-              value: "verified",
-              label: <span className="text-xs font-medium">{isBn ? "যাচাইকৃত" : "Verified"}</span>,
-            },
-          ]}
-        />
+        {/* Feed Text Search Pill */}
+        <div className="relative flex items-center">
+          <Search
+            className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-3 pointer-events-none"
+            strokeWidth={1.75}
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              isBn
+                ? "এলাকা বা শিরোনাম খুঁজুন..."
+                : "Filter feed by area or title..."
+            }
+            aria-label={isBn ? "ফিড ফিল্টার করুন" : "Filter feed"}
+            className="w-full min-h-[36px] pl-8 pr-8 rounded-full bg-zinc-100 dark:bg-zinc-800/90 text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-zinc-950 dark:focus:ring-zinc-50 leading-normal"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 p-1 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+              aria-label={isBn ? "খোঁজা মুছুন" : "Clear filter search"}
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+
+        {/* High-Contrast Filter Pills */}
+        <div
+          role="tablist"
+          aria-label={isBn ? "ফিড ফিল্টার ট্যাব" : "Feed filter tabs"}
+          className="flex items-center gap-1.5"
+        >
+          {(
+            [
+              { id: "all", label: isBn ? "সকল" : "All" },
+              { id: "critical", label: isBn ? "উচ্চ ঝুঁকি" : "Critical" },
+              { id: "verified", label: isBn ? "প্রেস যাচাইকৃত" : "Verified" },
+            ] as const
+          ).map((tab) => {
+            const isActive = feedTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setFeedTab(tab.id)}
+                className={`flex-1 px-3 min-h-[34px] rounded-full text-xs font-semibold transition-colors cursor-pointer leading-normal ${
+                  isActive
+                    ? "bg-[#09090B] text-white dark:bg-zinc-50 dark:text-zinc-950"
+                    : "bg-zinc-100 dark:bg-zinc-800 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Scrollable Incident Stream */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5 bg-[#F6F7F9]">
+      {/* Scrollable Borderless Incident Stream */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
         {isLoading && incidents.length === 0 ? (
-          <div className="space-y-2.5 py-0.5">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="p-3.5 rounded-xl border border-[#E2E8F0] bg-white space-y-2.5"
-              >
+          <div className="divide-y divide-[var(--hairline-map)]">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="px-4 py-3.5 space-y-2.5 animate-pulse">
                 <div className="flex items-center justify-between gap-2">
-                  <Skeleton.Button active size="small" style={{ width: 96, height: 22 }} />
-                  <Skeleton.Input active size="small" style={{ width: 64, height: 18 }} />
+                  <div className="h-5 w-24 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                  <div className="h-4 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
                 </div>
-                <Skeleton active title={{ width: "75%" }} paragraph={{ rows: 2, width: ["95%", "55%"] }} />
+                <div className="h-4 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-3 w-full rounded bg-zinc-100 dark:bg-zinc-800/70" />
+                <div className="h-3 w-2/3 rounded bg-zinc-100 dark:bg-zinc-800/70" />
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="p-5 rounded-xl bg-white border border-[#FECACA] text-center space-y-3 my-1">
-            <div className="w-9 h-9 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center mx-auto text-[#B91C1C]">
-              <AlertCircle className="w-4 h-4" strokeWidth={1.5} />
+          <div className="p-6 text-center space-y-3 my-4">
+            <div className="w-10 h-10 rounded-full bg-[var(--safety-critical-tint)] flex items-center justify-center mx-auto text-[var(--safety-critical-ink)]">
+              <AlertCircle className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-semibold text-[#0F172A]">
-                {isBn ? "নেটওয়ার্ক সংযোগ সতর্কতা" : "Unable to load map incidents"}
+              <h4 className="text-sm font-semibold text-[var(--ink-primary)] leading-normal">
+                {isBn
+                  ? "নেটওয়ার্ক সংযোগ সতর্কতা"
+                  : "Unable to load map incidents"}
               </h4>
-              <p className="text-xs text-[#334155] max-w-[240px] mx-auto leading-relaxed">
+              <p className="text-xs text-[var(--ink-secondary)] max-w-[240px] mx-auto leading-relaxed">
                 {error}
               </p>
             </div>
-            <Button
-              type="primary"
-              size="small"
+            <button
+              type="button"
               onClick={() => {
                 if (activeBounds) {
                   fetchIncidentsInBounds(activeBounds);
                 }
               }}
-              icon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
+              className="px-4 min-h-[36px] rounded-full bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {isBn ? "পুনরায় চেষ্টা করুন" : "Retry connection"}
-            </Button>
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>{isBn ? "পুনরায় চেষ্টা করুন" : "Retry connection"}</span>
+            </button>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-6 text-center bg-white rounded-xl border border-[#E2E8F0] my-1">
-            <Empty
-              image={
-                <div className="w-10 h-10 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center mx-auto text-[#065F46]">
-                  <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
-                </div>
-              }
-              imageStyle={{ height: 44 }}
-              description={
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    {hasActiveFilters
-                      ? isBn
-                        ? "ফিল্টারে কোনো সক্রিয় বিপদ পাওয়া যায়নি"
-                        : "No matching hazards"
-                      : isBn
-                        ? "এই এলাকায় কোনো বিপদ নেই"
-                        : "No hazards in this area"}
-                  </p>
-                  <p className="text-xs text-[#475569] max-w-[240px] mx-auto leading-relaxed">
-                    {hasActiveFilters
-                      ? isBn
-                        ? "ফিল্টার রিসেট করুন অথবা মানচিত্রটি সরিয়ে অন্যান্য এলাকা দেখুন।"
-                        : "Reset filters or pan the map to inspect other districts."
-                      : isBn
-                        ? "তাৎক্ষণিক এলাকায় কোনো রিপোর্ট নেই। সারা দেশের ম্যাপ দেখতে জুম আউট করুন।"
-                        : "No reports in your immediate view. Zoom out to scan all districts."}
-                  </p>
-                </div>
-              }
-            >
-              {hasActiveFilters ? (
-                <Button
-                  onClick={() => {
-                    resetFilters();
-                    setFeedTab("all");
-                  }}
-                  icon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
+          <div className="p-6 text-center space-y-3 my-4">
+            <div className="w-10 h-10 rounded-full bg-[var(--safety-safe-tint)] flex items-center justify-center mx-auto text-[var(--safety-safe-ink)]">
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[var(--ink-primary)] leading-normal">
+                {hasActiveFilters
+                  ? isBn
+                    ? "ফিল্টারে কোনো সক্রিয় বিপদ পাওয়া যায়নি"
+                    : "No matching hazards"
+                  : isBn
+                    ? "এই এলাকায় কোনো বিপদ নেই"
+                    : "No hazards in this area"}
+              </p>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-[240px] mx-auto leading-relaxed">
+                {hasActiveFilters
+                  ? isBn
+                    ? "ফিল্টার রিসেট করুন অথবা মানচিত্রটি সরিয়ে অন্যান্য এলাকা দেখুন।"
+                    : "Reset filters or pan the map to inspect other districts."
+                  : isBn
+                    ? "তাৎক্ষণিক এলাকায় কোনো রিপোর্ট নেই। সারা দেশের ম্যাপ দেখতে জুম আউট করুন।"
+                    : "No reports in your immediate view. Zoom out to scan all districts."}
+              </p>
+            </div>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={() => {
+                  resetFilters();
+                  setFeedTab("all");
+                }}
+                className="px-4 min-h-[36px] rounded-full bg-[#09090B] text-white dark:bg-zinc-50 dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>{isBn ? "ফিল্টার রিসেট করুন" : "Reset filters"}</span>
+              </button>
+            ) : (
+              <div className="flex flex-col gap-2 items-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => flyTo({ lat: 23.685, lng: 90.3563 }, 7)}
+                  className="px-4 min-h-[36px] rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  {isBn ? "ফিল্টার রিসেট করুন" : "Reset filters"}
-                </Button>
-              ) : (
-                <div className="flex flex-col gap-2 items-center">
-                  <Button
-                    onClick={() => flyTo({ lat: 23.685, lng: 90.3563 }, 7)}
-                    icon={<MapPin className="w-3.5 h-3.5 text-[#1D4ED8]" strokeWidth={1.5} />}
-                  >
+                  <MapPin
+                    className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400"
+                    strokeWidth={1.75}
+                  />
+                  <span>
                     {isBn ? "সারা দেশের ম্যাপ দেখুন" : "View all Bangladesh"}
-                  </Button>
-                  <Link href="/report">
-                    <Button
-                      type="primary"
-                      icon={<PlusCircle className="w-3.5 h-3.5" strokeWidth={1.5} />}
-                    >
-                      {isBn ? "নতুন রিপোর্ট করুন" : "Report hazard"}
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </Empty>
+                  </span>
+                </button>
+                <Link
+                  href="/report"
+                  className="px-4 min-h-[36px] rounded-full bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>{isBn ? "নতুন রিপোর্ট করুন" : "Report hazard"}</span>
+                </Link>
+              </div>
+            )}
           </div>
         ) : (
           filtered.map((item) => {
@@ -318,15 +439,25 @@ export default function IncidentFeed({ onIncidentSelect }: { onIncidentSelect?: 
         )}
       </div>
 
-      {/* Feed Status Footer */}
-      <div className="py-2 px-3.5 bg-white border-t border-[#E2E8F0] text-[#475569] flex items-center justify-between shrink-0 text-xs">
-        <span className="font-medium text-[#334155]">
-          {isBn ? "লাইভ বিপদ প্রবাহ" : "Live Threat Feed"}
+      {/* Quiet Live Socket.IO & Coverage Footer */}
+      <div className="py-2.5 px-4 border-t border-[var(--hairline-map)] text-[var(--ink-muted)] flex items-center justify-between shrink-0 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-secondary)]">
+          <span
+            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+              isSocketConnected ? "bg-[#047857]" : "bg-[#B45309]"
+            }`}
+          />
+          <span>
+            {isSocketConnected
+              ? isBn
+                ? "লাইভ সকেট যুক্ত"
+                : "Live feed connected"
+              : isBn
+                ? "লাইভ ফিড সিঙ্কিং"
+                : "Live feed synced"}
+          </span>
         </span>
-        <span
-          className="tabular-nums text-[#475569]"
-          style={{ fontFamily: "var(--font-jetbrains-mono), monospace" }}
-        >
+        <span className="font-mono tabular-nums text-[var(--ink-muted)]">
           64 {isBn ? "জেলা" : "Districts"}
         </span>
       </div>

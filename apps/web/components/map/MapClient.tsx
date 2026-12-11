@@ -9,7 +9,6 @@ import {
   Popup,
   Tooltip,
   Circle,
-  ZoomControl,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -19,6 +18,7 @@ import MapLayerSwitcher from "./MapLayerSwitcher";
 import LocationSearchBar, { GeocodedLocation } from "./LocationSearchBar";
 import LocationCalibrationModal from "./LocationCalibrationModal";
 import LocationAccuracyBanner from "./LocationAccuracyBanner";
+import CategoryFilterPopover from "@/components/layout/CategoryFilterPopover";
 import { useFilterStore } from "@/store/useFilterStore";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { useIncidentStore } from "@/store/useIncidentStore";
@@ -57,6 +57,8 @@ import {
   Navigation,
   Loader2,
   X,
+  Plus,
+  Minus,
   RotateCcw,
   Sparkles,
   MapPin,
@@ -299,7 +301,7 @@ export default function MapClient() {
   const fetchSafeZones = useIncidentStore((state) => state.fetchSafeZones);
   const initSocketListeners = useIncidentStore((state) => state.initSocketListeners);
   const voteIncident = useIncidentStore((state) => state.voteIncident);
-  const { selectedSeverity, selectedCategories, searchQuery } = useFilterStore();
+  const { selectedSeverity, setSeverity, selectedCategories, toggleCategory, clearCategories, searchQuery, resetFilters } = useFilterStore();
   const { language } = useLanguageStore();
   const t = getTranslation(language);
   const isBn = language === "bn";
@@ -969,11 +971,11 @@ export default function MapClient() {
   }, [locationSource, isLiveTracking, trackingStatus]);
 
   return (
-    <div className="relative w-full h-full min-h-0 bg-slate-100">
-      {/* Floating Tactical Command HUD Dock (Adaptive: Spans full width on mobile, top-right on desktop) */}
-      <div className="absolute top-3 inset-x-3 sm:inset-x-auto sm:top-4 sm:right-4 z-[400] flex flex-col items-end gap-2 pointer-events-none max-w-[calc(100%-1.5rem)] sm:max-w-md">
-        {/* Quick Place Search on Live Map */}
-        <div className="pointer-events-auto w-full sm:w-72 md:w-80 shadow-md">
+    <div className="relative w-full h-full min-h-0 bg-[var(--bg-map-canvas)]">
+      {/* Top-Right Floating Search & Aligned Utility Controls */}
+      <div className="fixed top-[66px] inset-x-3 md:inset-x-auto md:top-3.5 md:right-4 md:w-[372px] xl:w-[408px] 2xl:w-[448px] z-[1050] flex flex-col items-stretch gap-2 pointer-events-none">
+        {/* Quick Place Search Pill (matches width of utility bar underneath) */}
+        <div className="pointer-events-auto w-full">
           <LocationSearchBar
             onSelectLocation={(loc: GeocodedLocation) => {
               flyTo({ lat: loc.lat, lng: loc.lng }, 17);
@@ -981,23 +983,282 @@ export default function MapClient() {
           />
         </div>
 
-        {/* Layer & Utility Controls */}
-        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl shadow-md">
-          {/* Map Layer Switcher (Google Streets / Hybrid / OSM) */}
-          <MapLayerSwitcher />
+        {/* Stacked Compact Layer, Filter & Overlay Pills */}
+        <div className="pointer-events-auto w-full flex flex-wrap items-center justify-between gap-1 p-1 bg-white/95 backdrop-blur-md rounded-full shadow-floating-day ring-1 ring-black/[0.06]">
+          <MapLayerSwitcher compact={false} />
 
-          {/* Dedicated Continuous Live Tracking Mode Toggle */}
+          <span className="w-px h-3.5 bg-zinc-200 dark:bg-zinc-700" />
+
+          <CategoryFilterPopover
+            selectedCategories={selectedCategories}
+            onToggleCategory={toggleCategory}
+            onClearCategories={clearCategories}
+            isBn={isBn}
+            compact={true}
+          />
+
+          <button
+            type="button"
+            onClick={() =>
+              setSeverity(selectedSeverity === "HIGH" ? "all" : "HIGH")
+            }
+            className={`px-2.5 min-h-[34px] rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              selectedSeverity === "HIGH" || selectedSeverity === "critical"
+                ? "bg-[#C81E1E] text-white"
+                : "text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+            title={isBn ? "উচ্চ ঝুঁকি ফিল্টার" : "High Severity Filter"}
+          >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                selectedSeverity === "HIGH" || selectedSeverity === "critical"
+                  ? "bg-white"
+                  : "bg-[#C81E1E]"
+              }`}
+            />
+            <span className="hidden 2xl:inline">
+              {isBn ? "উচ্চ ঝুঁকি" : "High"}
+            </span>
+          </button>
+
+          {(selectedSeverity !== "all" ||
+            selectedCategories.length > 0 ||
+            searchQuery.trim() !== "") && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="p-1.5 min-w-[32px] min-h-[32px] rounded-full text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer inline-flex items-center justify-center"
+              title={isBn ? "সব ফিল্টার মুছুন" : "Reset all filters"}
+              aria-label={isBn ? "সব ফিল্টার মুছুন" : "Reset all filters"}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          <span className="w-px h-3.5 bg-zinc-200 dark:bg-zinc-700" />
+
+          {/* Safe Havens Toggle */}
+          <button
+            type="button"
+            onClick={() => setShowSafeZones(!showSafeZones)}
+            className={`px-2.5 min-h-[34px] rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              showSafeZones
+                ? "bg-[var(--safety-safe-tint)] text-[var(--safety-safe-ink)] ring-1 ring-[var(--safety-safe-ring)]"
+                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+            title={
+              isBn
+                ? "নিরাপদ আশ্রয়স্থল দেখান/লুকান"
+                : "Toggle Safe Havens (Police & Hospitals)"
+            }
+          >
+            <Shield className="w-3.5 h-3.5 text-[var(--safety-safe)] shrink-0" />
+            <span className="hidden 2xl:inline">
+              {isBn ? "আশ্রয়" : "Havens"}
+            </span>
+          </button>
+
+          {/* Danger Perimeter Toggle */}
+          <button
+            type="button"
+            onClick={() => setShowDangerCircles(!showDangerCircles)}
+            className={`px-2.5 min-h-[34px] rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              showDangerCircles
+                ? "bg-[var(--safety-critical-tint)] text-[var(--safety-critical-ink)] ring-1 ring-[var(--safety-critical-ring)]"
+                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+            title={
+              isBn
+                ? "১৫০মি ঝুঁকি বলয় দেখান/লুকান"
+                : "Toggle 150m Hazard Danger Perimeters"
+            }
+          >
+            {showDangerCircles ? (
+              <Eye className="w-3.5 h-3.5 text-[var(--safety-critical)] shrink-0" />
+            ) : (
+              <EyeOff className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            )}
+            <span className="hidden 2xl:inline">
+              {isBn ? "বলয়" : "Zones"}
+            </span>
+          </button>
+
+          {/* Calibrate Location Trigger */}
+          <button
+            type="button"
+            onClick={openCalibrationModal}
+            className="p-1.5 min-w-[34px] min-h-[34px] rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-[#047857] dark:hover:text-emerald-400 transition-colors cursor-pointer inline-flex items-center justify-center"
+            title={
+              isBn
+                ? "সঠিক অবস্থান নির্ধারণ / পরিবর্তন"
+                : "Calibrate / Pinpoint Real Location"
+            }
+            aria-label={
+              isBn
+                ? "সঠিক অবস্থান নির্ধারণ"
+                : "Calibrate location"
+            }
+          >
+            <Compass className="w-4 h-4 text-[var(--safety-safe)]" />
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom-Right Floating Map Controls Cluster (Zoom +/- + GPS Locate + Live Track, sitting neatly above SOS 999 / Mobile Dock) */}
+      <div className="fixed bottom-[76px] right-3 md:bottom-[70px] md:right-4 z-[1050] flex flex-col items-end gap-2 pointer-events-none">
+        {/* Live Tracking Follow/Recenter Pill (when active) */}
+        {isLiveTracking && (
+          <button
+            type="button"
+            onClick={() => {
+              hasUserPannedMapRef.current = false;
+              recenterOnUser();
+              showToast(
+                isBn
+                  ? "ক্যামেরা আপনার অবস্থানে কেন্দ্রীভূত হয়েছে।"
+                  : "Camera re-centered on your location.",
+                "info",
+                2000
+              );
+            }}
+            className={`pointer-events-auto px-3 min-h-[38px] rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-floating-day dark:shadow-floating-night ring-1 transition-colors cursor-pointer ${
+              isFollowingUser
+                ? "bg-white/95 dark:bg-zinc-900/95 text-emerald-700 dark:text-emerald-300 ring-emerald-500/30"
+                : "bg-amber-50 dark:bg-amber-950/90 text-amber-900 dark:text-amber-200 ring-amber-500/40"
+            }`}
+            title={
+              isFollowingUser
+                ? isBn
+                  ? "ক্যামেরা আপনাকে অনুসরণ করছে"
+                  : "Camera Following You"
+                : isBn
+                  ? "ক্যামেরা পুনরায় কেন্দ্র করুন"
+                  : "Recenter Camera"
+            }
+          >
+            <Navigation className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isFollowingUser
+                ? isBn
+                  ? "অনুসরণ চালু"
+                  : "Following"
+                : isBn
+                  ? "পুনরায় কেন্দ্র"
+                  : "Recenter"}
+            </span>
+          </button>
+        )}
+
+        {/* Stacked Zoom + Locate + Live Track Pill Cluster */}
+        <div className="pointer-events-auto flex flex-col items-center bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-full p-1 shadow-floating-day dark:shadow-floating-night ring-1 ring-black/[0.06] dark:ring-white/[0.10] gap-0.5">
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomIn()}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            title={isBn ? "জুম ইন" : "Zoom in"}
+            aria-label={isBn ? "জুম ইন" : "Zoom in"}
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+
+          <span className="w-5 h-px bg-zinc-200 dark:bg-zinc-700" />
+
+          <button
+            type="button"
+            onClick={() => mapRef.current?.zoomOut()}
+            className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            title={isBn ? "জুম আউট" : "Zoom out"}
+            aria-label={isBn ? "জুম আউট" : "Zoom out"}
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+
+          <span className="w-5 h-px bg-zinc-200 dark:bg-zinc-700" />
+
+          {/* Locate Me */}
+          <button
+            type="button"
+            onClick={() => handleLocateMe()}
+            aria-label={
+              locationSource === "calibrated"
+                ? isBn
+                  ? "সংরক্ষিত সঠিক অবস্থান"
+                  : "Saved Calibrated Location"
+                : isBn
+                  ? "আমার অবস্থান সনাক্ত করুন"
+                  : "Locate Me"
+            }
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              userLocation
+                ? locationSource === "calibrated"
+                  ? "bg-[#047857] text-white"
+                  : "bg-[#1D4ED8] text-white"
+                : "text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            }`}
+            title={
+              isLocating
+                ? acquisitionStage === "refining"
+                  ? isBn
+                    ? geoTranslations.bn.status.refining.replace(
+                        "{acc}",
+                        userAccuracy ? Math.round(userAccuracy).toString() : "..."
+                      )
+                    : geoTranslations.en.status.refining.replace(
+                        "{acc}",
+                        userAccuracy ? Math.round(userAccuracy).toString() : "..."
+                      )
+                  : isBn
+                    ? geoTranslations.bn.status.acquiring
+                    : geoTranslations.en.status.acquiring
+                : locationSource === "calibrated"
+                  ? isBn
+                    ? "সংরক্ষিত সঠিক অবস্থান"
+                    : "Saved Calibrated Location"
+                  : isBn
+                    ? "আমার অবস্থান সনাক্ত করুন"
+                    : "Locate Me (Current GPS)"
+            }
+          >
+            {isLocating ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : locationSource === "calibrated" ? (
+              <Sparkles className="w-4 h-4 text-amber-200" />
+            ) : (
+              <Crosshair className="w-4 h-4" />
+            )}
+          </button>
+
+          {/* Dismiss Location Pin (when set) */}
+          {userLocation && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setUserLocation(null);
+              }}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-500 hover:text-[#C81E1E] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              title={isBn ? "অবস্থান পিন মুছুন" : "Dismiss My Location"}
+              aria-label={isBn ? "অবস্থান পিন মুছুন" : "Dismiss My Location"}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          <span className="w-5 h-px bg-zinc-200 dark:bg-zinc-700" />
+
+          {/* Continuous Live GPS Tracking Toggle */}
           <button
             type="button"
             onClick={async () => {
-              // Unlock audio synthesizer and prompt system notification permission on user gesture
               unlockAudioContext();
               requestNotificationPermission().catch(() => {});
 
               if (isLiveTracking) {
                 stopLiveTracking();
                 showToast(
-                  isBn ? "লাইভ জিপিএস ট্র্যাকিং বন্ধ করা হয়েছে।" : "Live GPS tracking stopped.",
+                  isBn
+                    ? "লাইভ জিপিএস ট্র্যাকিং বন্ধ করা হয়েছে।"
+                    : "Live GPS tracking stopped.",
                   "info",
                   3000
                 );
@@ -1006,7 +1267,9 @@ export default function MapClient() {
                 if (ok) {
                   hasUserPannedMapRef.current = false;
                   showToast(
-                    isBn ? "লাইভ জিপিএস ট্র্যাকিং সক্রিয় হয়েছে।" : "Live GPS tracking active.",
+                    isBn
+                      ? "লাইভ জিপিএস ট্র্যাকিং সক্রিয় হয়েছে।"
+                      : "Live GPS tracking active.",
                     "success",
                     3000
                   );
@@ -1023,182 +1286,46 @@ export default function MapClient() {
             }}
             aria-label={
               isLiveTracking
-                ? (isBn ? "লাইভ ট্র্যাকিং বন্ধ করুন" : "Stop Live Tracking")
-                : (isBn ? "লাইভ জিপিএস ট্র্যাকিং চালু করুন" : "Start Live Tracking")
+                ? isBn
+                  ? "লাইভ ট্র্যাকিং বন্ধ করুন"
+                  : "Stop Live Tracking"
+                : isBn
+                  ? "লাইভ জিপিএস ট্র্যাকিং চালু করুন"
+                  : "Start Live Tracking"
             }
-            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
               isLiveTracking
                 ? trackingStatus === "active"
-                  ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 ring-2 ring-emerald-400/50"
+                  ? "bg-[#047857] text-white"
                   : trackingStatus === "paused"
-                  ? "bg-amber-500 text-white shadow-sm shadow-amber-500/30"
-                  : "bg-rose-600 text-white shadow-sm shadow-rose-600/30"
-                : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-amber-500 text-white"
+                    : "bg-[#C81E1E] text-white"
+                : "text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             }`}
             title={
               isLiveTracking
                 ? trackingStatus === "active"
-                  ? isBn ? "লাইভ ট্র্যাকিং সক্রিয় (বন্ধ করতে ক্লিক করুন)" : "Live Tracking Active (Click to stop)"
-                  : trackingStatus === "paused"
-                  ? isBn ? "ট্র্যাকিং স্থগিত (পুনরায় কেন্দ্র করতে ক্লিক করুন)" : "Tracking Paused (Pan detected)"
-                  : isBn ? "ট্র্যাকিং অনুপলব্ধ" : "Tracking Unavailable"
-                : isBn ? "লাইভ জিপিএস ট্র্যাকিং শুরু করুন" : "Start Live GPS Tracking"
-            }
-          >
-            <Radio className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isLiveTracking && trackingStatus === "active" ? "animate-pulse text-white" : ""}`} />
-            <span className="hidden sm:inline text-xs">
-              {isLiveTracking
-                ? trackingStatus === "active"
-                  ? (isBn ? "লাইভ" : "Live")
-                  : trackingStatus === "paused"
-                  ? (isBn ? "স্থগিত" : "Paused")
-                  : (isBn ? "অনুপলব্ধ" : "Unavailable")
-                : (isBn ? "লাইভ ট্র্যাক" : "Live Track")}
-            </span>
-          </button>
-
-          {/* Follow Me / Recenter Button (visible during Live Tracking) */}
-          {isLiveTracking && (
-            <button
-              type="button"
-              onClick={() => {
-                hasUserPannedMapRef.current = false;
-                recenterOnUser();
-                showToast(
-                  isBn ? "ক্যামেরা আপনার অবস্থানে কেন্দ্রীভূত হয়েছে।" : "Camera re-centered on your location.",
-                  "info",
-                  2000
-                );
-              }}
-              className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
-                isFollowingUser
-                  ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
-                  : "bg-amber-50 text-amber-900 border border-amber-300 animate-pulse hover:bg-amber-100"
-              }`}
-              title={
-                isFollowingUser
-                  ? isBn ? "ক্যামেরা আপনাকে অনুসরণ করছে" : "Camera Following You"
-                  : isBn ? "ক্যামেরা পুনরায় আপনার অবস্থানে কেন্দ্র করুন (ফলো মি)" : "Recenter Camera / Follow Me"
-              }
-            >
-              <Navigation className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFollowingUser ? "text-emerald-600" : "text-amber-600"}`} />
-              <span className="hidden sm:inline text-xs">
-                {isFollowingUser
-                  ? (isBn ? "ফলো" : "Following")
-                  : (isBn ? "পুনরায় কেন্দ্র" : "Recenter")}
-              </span>
-            </button>
-          )}
-
-          {/* Locate Me (GPS / Calibrated Location) */}
-          <button
-            type="button"
-            onClick={() => handleLocateMe()}
-            aria-label={
-              locationSource === 'calibrated'
-                ? (isBn ? "সংরক্ষিত সঠিক অবস্থান" : "Saved Calibrated Location")
-                : (isBn ? "আমার অবস্থান সনাক্ত করুন" : "Locate Me")
-            }
-            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
-              userLocation
-                ? locationSource === 'calibrated'
-                  ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-                  : "bg-blue-600 text-white shadow-sm shadow-blue-600/30"
-                : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            title={
-              isLocating
-                ? acquisitionStage === 'refining'
                   ? isBn
-                    ? geoTranslations.bn.status.refining.replace('{acc}', userAccuracy ? Math.round(userAccuracy).toString() : '...')
-                    : geoTranslations.en.status.refining.replace('{acc}', userAccuracy ? Math.round(userAccuracy).toString() : '...')
-                  : isBn ? geoTranslations.bn.status.acquiring : geoTranslations.en.status.acquiring
-                : locationSource === 'calibrated'
-                  ? isBn ? "সংরক্ষিত সঠিক অবস্থান" : "Saved Calibrated Location"
-                  : isBn ? "আমার অবস্থান সনাক্ত করুন" : "Locate Me (Current GPS)"
+                    ? "লাইভ ট্র্যাকিং সক্রিয় (বন্ধ করতে ক্লিক করুন)"
+                    : "Live Tracking Active (Click to stop)"
+                  : trackingStatus === "paused"
+                    ? isBn
+                      ? "ট্র্যাকিং স্থগিত"
+                      : "Tracking Paused (Pan detected)"
+                    : isBn
+                      ? "ট্র্যাকিং অনুপলব্ধ"
+                      : "Tracking Unavailable"
+                : isBn
+                  ? "লাইভ জিপিএস ট্র্যাকিং শুরু করুন"
+                  : "Start Live GPS Tracking"
             }
           >
-            {isLocating ? (
-              <Loader2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin ${userLocation ? "text-white" : "text-blue-600"}`} />
-            ) : locationSource === 'calibrated' ? (
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
-            ) : (
-              <Crosshair className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${userLocation ? "text-white" : "text-blue-600"}`} />
-            )}
-            <span className="hidden sm:inline text-xs">
-              {isLocating
-                ? acquisitionStage === 'refining'
-                  ? isBn ? "উন্নত হচ্ছে..." : "Refining..."
-                  : isBn ? "সনাক্ত হচ্ছে..." : "Locating..."
-                : locationSource === 'calibrated'
-                  ? isBn ? "সঠিক অবস্থান" : "Calibrated"
-                  : isBn ? "আমার অবস্থান" : "My Location"}
-            </span>
-          </button>
-
-          {/* Calibrate / Pinpoint Exact Location Button */}
-          <button
-            type="button"
-            onClick={openCalibrationModal}
-            className="p-1.5 rounded-xl hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 transition-colors cursor-pointer"
-            title={isBn ? "সঠিক অবস্থান নির্ধারণ / পরিবর্তন" : "Calibrate / Pinpoint Real Location"}
-          >
-            <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600" />
-          </button>
-
-          {userLocation && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setUserLocation(null);
-              }}
-              className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
-              title={isBn ? "অবস্থান পিন মুছুন" : "Dismiss My Location"}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-
-          {/* Safe Havens Toggle */}
-          <button
-            onClick={() => setShowSafeZones(!showSafeZones)}
-            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
-              showSafeZones
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            title="Toggle Safe Havens (Police & Hospitals)"
-          >
-            <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600" />
-            <span className="hidden sm:inline text-xs">
-              {isBn ? "আশ্রয়স্থল" : "Safe Havens"}
-            </span>
-          </button>
-
-          {/* Danger Perimeter Toggle (150m Red Zone Radius) */}
-          <button
-            onClick={() => setShowDangerCircles(!showDangerCircles)}
-            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
-              showDangerCircles
-                ? "bg-red-50 text-red-800 border border-red-200 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            title="Toggle 150m Hazard Danger Perimeters"
-          >
-            {showDangerCircles ? (
-              <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600" />
-            ) : (
-              <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
-            )}
-            <span className="hidden sm:inline text-xs">
-              {isBn ? "ঝুঁকি বলয়" : "Perimeters"}
-            </span>
+            <Radio className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Main Leaflet Map Container */}
+      {/* Full-Bleed Leaflet Map Container */}
       <MapContainer
         center={[center.lat, center.lng]}
         zoom={zoom}
@@ -1222,16 +1349,13 @@ export default function MapClient() {
         />
         <MapResizeHandler />
 
-        {/* Zoom Control repositioned neatly at bottom-left */}
-        <ZoomControl position="bottomleft" />
-
-        {/* Active High-Detail Tile Layer (Google Streets / Satellite Hybrid / OSM) */}
+        {/* Active Tile Layer (CartoDB Positron / CartoDB Dark Matter / Google / OSM) */}
         <TileLayer
           key={activeTileLayer}
           url={currentTileConfig.url}
           attribution={currentTileConfig.attribution}
           maxZoom={currentTileConfig.maxZoom}
-          subdomains={currentTileConfig.subdomains || ['0', '1', '2', '3']}
+          subdomains={currentTileConfig.subdomains || ["0", "1", "2", "3"]}
         />
 
         {/* User GPS Pin & Accuracy Radar Circle */}
@@ -1283,7 +1407,7 @@ export default function MapClient() {
               }}
             >
               <Popup autoPanPadding={[24, 24]}>
-                <div className="p-3 min-w-[240px] max-w-[280px] text-slate-800 text-xs space-y-2 font-sans">
+                <div className="p-3.5 min-w-[240px] max-w-[280px] text-zinc-900 dark:text-zinc-100 text-xs space-y-2.5 font-sans">
                   {/* Status Header */}
                   <div className="flex items-center justify-between gap-1">
                     {isLiveTracking ? (
@@ -1323,11 +1447,11 @@ export default function MapClient() {
 
                   {/* Coordinates & Landmark Label */}
                   <div>
-                    <div className="font-bold text-slate-900 text-xs flex items-center gap-1">
+                    <div className="font-semibold text-zinc-950 dark:text-zinc-50 text-xs flex items-center gap-1 leading-normal">
                       <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                       <span>{locationLabel || (isBn ? "আপনার বর্তমান অবস্থান" : "Your Location")}</span>
                     </div>
-                    <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
                       {userLocation.lat.toFixed(5)}, {userLocation.lng.toFixed(5)}
                     </p>
                   </div>
@@ -1354,7 +1478,7 @@ export default function MapClient() {
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-1 space-y-1.5 border-t border-slate-100">
+                  <div className="pt-2 space-y-1.5 border-t border-zinc-200/80 dark:border-zinc-800">
                     <button
                       type="button"
                       onClick={openCalibrationModal}
@@ -1400,21 +1524,21 @@ export default function MapClient() {
                 icon={createSafeZoneIcon(zone.type)}
               >
                 <Popup autoPanPadding={[24, 24]}>
-                  <div className="p-3 max-w-[260px] text-slate-900">
+                  <div className="p-3.5 max-w-[260px] text-zinc-950 dark:text-zinc-50">
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${zoneMeta.badgeClass}`}>
                         {zoneMeta.label}
                       </span>
                       <span className="text-[10px] text-emerald-600 font-semibold">✓ Verified Haven</span>
                     </div>
-                    <h4 className="font-bold text-sm text-slate-900 mt-1">{zone.name}</h4>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <h4 className="font-semibold text-sm text-zinc-950 dark:text-zinc-50 mt-1 leading-normal">{zone.name}</h4>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 leading-normal">
                       Designated 24/7 sanctuary point during emergencies.
                     </p>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <div className="mt-2.5 pt-2 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
                       <Link
                         href="/safe-zones"
-                        className="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-0.5"
+                        className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline flex items-center gap-1"
                       >
                         <span>All Safe Havens</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -1489,7 +1613,7 @@ export default function MapClient() {
                 </Tooltip>
 
                 <Popup autoPanPadding={[24, 24]}>
-                  <div className="p-3.5 min-w-[280px] sm:min-w-[300px] max-w-[320px] text-slate-900 space-y-2">
+                  <div className="p-3.5 min-w-[280px] sm:min-w-[300px] max-w-[320px] text-zinc-950 dark:text-zinc-50 space-y-2.5">
                     {/* Header */}
                     <div className="flex items-center justify-between gap-2 pr-6">
                       <span
@@ -1520,12 +1644,12 @@ export default function MapClient() {
                     </div>
 
                     {/* Title */}
-                    <h4 className="font-bold text-sm leading-snug text-slate-900">
+                    <h4 className="font-semibold text-sm leading-normal text-zinc-950 dark:text-zinc-50">
                       {cleanIncidentTitle(isBn && incident.titleBn ? incident.titleBn : incident.title)}
                     </h4>
 
                     {/* Description */}
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300 line-clamp-2 leading-relaxed">
                       {cleanIncidentTitle(isBn && incident.descriptionBn
                         ? incident.descriptionBn
                         : incident.description)}
@@ -1543,18 +1667,18 @@ export default function MapClient() {
                     )}
 
                     {/* Landmark / Source */}
-                    <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+                    <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between">
                       <span className="truncate flex items-center gap-1">
-                        <Navigation className="w-3 h-3 text-red-500 shrink-0" />
-                        <span className="truncate font-medium text-slate-700">{incident.locationName}</span>
+                        <Navigation className="w-3 h-3 text-[#C81E1E] shrink-0" />
+                        <span className="truncate font-medium text-zinc-700 dark:text-zinc-200">{incident.locationName}</span>
                       </span>
-                      <span className="text-[10px] text-blue-600 font-semibold shrink-0 ml-1">
+                      <span className="text-[10px] text-[#1D4ED8] dark:text-blue-400 font-semibold shrink-0 ml-1">
                         {incident.reportedBy}
                       </span>
                     </div>
 
                     {/* Community Voting Controls & Deep-Dive Link */}
-                    <div className="flex items-center justify-between gap-1 pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between gap-1 pt-2 border-t border-zinc-200/80 dark:border-zinc-800">
                       <div className="flex items-center gap-1">
                         <button
                           onClick={(e) => {
