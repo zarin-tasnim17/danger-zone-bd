@@ -23,6 +23,7 @@ out/
 # Agent Skills & Tool Hooks
 .agents/
 .codex/
+.design-refs/
 skills-lock.json
 
 # Build & Compilation Cache Artifacts
